@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="webCounter — a simple offline counter for phones, tablets and desktops.">
+  <title>Counter</title>
+  <meta name="apple-mobile-web-app-title" content="Counter">
+  <meta name="application-name" content="Counter">
+  <!-- web:head -->
+  <link rel="canonical" href="https://peterkuo.github.io/webCounter/">
+  <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/webCounter/">
+  <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/webCounter/?lang=en">
+  <link rel="alternate" hreflang="zh-TW" href="https://peterkuo.github.io/webCounter/?lang=zh-TW">
+  <link rel="alternate" hreflang="zh-CN" href="https://peterkuo.github.io/webCounter/?lang=zh-CN">
+  <link rel="alternate" hreflang="ja" href="https://peterkuo.github.io/webCounter/?lang=ja">
+  <link rel="alternate" hreflang="ko" href="https://peterkuo.github.io/webCounter/?lang=ko">
+  <link rel="alternate" hreflang="es" href="https://peterkuo.github.io/webCounter/?lang=es">
+  <link rel="alternate" hreflang="pt" href="https://peterkuo.github.io/webCounter/?lang=pt">
+  <link rel="alternate" hreflang="fr" href="https://peterkuo.github.io/webCounter/?lang=fr">
+  <link rel="alternate" hreflang="de" href="https://peterkuo.github.io/webCounter/?lang=de">
+  <link rel="alternate" hreflang="it" href="https://peterkuo.github.io/webCounter/?lang=it">
+  <link rel="alternate" hreflang="ru" href="https://peterkuo.github.io/webCounter/?lang=ru">
+  <link rel="alternate" hreflang="tr" href="https://peterkuo.github.io/webCounter/?lang=tr">
+  <link rel="alternate" hreflang="ar" href="https://peterkuo.github.io/webCounter/?lang=ar">
+  <link rel="alternate" hreflang="hi" href="https://peterkuo.github.io/webCounter/?lang=hi">
+  <link rel="alternate" hreflang="bn" href="https://peterkuo.github.io/webCounter/?lang=bn">
+  <link rel="alternate" hreflang="id" href="https://peterkuo.github.io/webCounter/?lang=id">
+  <link rel="alternate" hreflang="vi" href="https://peterkuo.github.io/webCounter/?lang=vi">
+  <link rel="alternate" hreflang="th" href="https://peterkuo.github.io/webCounter/?lang=th">
+  <link id="installManifest" rel="manifest">
+  <script src="./locales.js"></script>
+  <script src="./home-names.js"></script>
+  <script src="./language.js"></script>
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main dir="ltr">
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 32 28" aria-hidden="true"><path d="M5 4v20M12 4v20M19 4v20M26 4v20"/><path stroke="#d75b21" d="M2 21 29 7"/></svg>
+        webCounter
+      </div>
+      <small id="version"></small>
+      <button id="sound" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="mute" d="m16 10 5 5m0-5-5 5"/><path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg>
+      </button>
+      <label class="globe">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M3 12h18"/></svg>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="help" aria-label="Help" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.7 2.7 0 1 1 4 2.3c-1 .6-1.3 1.1-1.3 2.1m0 3.1v.1"/></svg>
+      </button>
+    </header>
+    <div class="mechanism">
+      <div class="panel">
+        <button id="display" aria-haspopup="dialog">
+          <span id="drums" aria-hidden="true"></span>
+        </button>
+        <output id="value" class="sr" aria-live="polite">0</output>
+        <div class="row">
+          <button id="reset" class="key">
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.3 9.5A8 8 0 1 1 5 16"/></svg>
+            <b data-text="hold" dir="auto">Hold</b></span>
+          </button>
+          <div class="center">
+            <div class="grille" aria-hidden="true"></div>
+            <button id="undo" hidden data-text="undo" dir="auto">Undo</button>
+          </div>
+          <button id="subtract" class="key" aria-label="−1"><span></span></button>
+        </div>
+      </div>
+      <button id="add" aria-label="+1"><span></span></button>
+    </div>
+    <aside id="warning" role="status" hidden data-text="storage" dir="auto"></aside>
+    <aside id="audioError" role="alert" hidden data-text="audioError" dir="auto"></aside>
+  </main>
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <p data-text="usage"></p>
+    <p data-text="tips"></p>
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="webCounter.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p><span data-text="updates"></span> <span data-text="fixedVersion"></span></p>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+    </footer>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editTitle">
+    <form id="editForm" novalidate>
+      <h2 id="editTitle" data-text="edit">Set count</h2>
+      <input id="number" type="text" inputmode="numeric" autocomplete="off" dir="ltr"
+             aria-labelledby="editTitle" aria-describedby="range" autofocus>
+      <p id="range" dir="ltr">0 – 999999</p>
+      <div class="actions">
+        <button id="cancel" type="button" data-text="cancel">Cancel</button>
+        <button type="submit" data-text="set">Set</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

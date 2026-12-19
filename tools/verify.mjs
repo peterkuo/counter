@@ -1,0 +1,197 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { runInNewContext } from 'node:vm';
+import { homeFiles } from './home.mjs';
+import { offlineHTML } from './offline.mjs';
+import { validateDirectoryNames } from './directory-names.mjs';
+
+const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
+
+test('18 languages, complete labels and primary language fallback', () => {
+  assert.equal(Object.keys(messages).length,18);
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.equal(detectLanguage([lang]),lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
+    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+  }
+  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
+  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
+  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
+  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+});
+
+test('one portable file with same version and full license', () => {
+  const html = read('offline.html');
+  assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');
+  assert.ok(html.includes(read('LICENSE').trimEnd()));
+  assert.ok(html.includes(read('version.js').trim()));
+  assert.doesNotMatch(html, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
+  assert.match(read('index.html'), /href="\.\/offline.html" download=/);
+});
+
+test('keyboard shortcuts trigger the download link', () => {
+  let keydown, calls = 0;
+  runInNewContext(read('download.js'), {document:{
+    addEventListener(type,fn) { if (type==='keydown') keydown=fn; },
+    getElementById(id) { assert.equal(id,'offline');return {click(){calls++;}}; }
+  }});
+  for (const [ctrlKey,metaKey] of [[false,true],[true,false],[false,false]]) {
+    keydown({ctrlKey,metaKey,key:'s',cancelable:true,preventDefault(){}});
+  }
+  assert.equal(calls,2);
+});
+
+test('cache and home screen assets are local', () => {
+  const files = new Set();
+  const self = {registration:{scope:'https://example.org/project/'},addEventListener(){}};
+  runInNewContext(read('sw.js')+'\nfor (const f of files) seen.add(f);',
+    { self, seen:files, importScripts(){}, RELEASE:'test' });
+  for (const f of files) assert.ok(f.startsWith('./') && existsSync(f), f);
+  for (const [,url] of read('index.html').matchAll(/(?:href|src)="(\.\/[^"]+)"/g)) assert.ok(files.has(url),url);
+  const manifest=JSON.parse(read('manifest.webmanifest'));
+  assert.equal(manifest.scope,'./');
+  assert.equal(manifest.start_url,'./');
+  for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
+});
+
+test('Help distinguishes manual website updates from fixed offline files', () => {
+  const page = read('index.html');
+  const file = read('offline.html');
+  assert.match(page, /id="update".*data-text="checkUpdate"/);
+  assert.match(page, /id="offline"[\s\S]*data-text="updates"[\s\S]*data-text="fixedVersion"/);
+  assert.match(file, /data-text="fixedVersion"/);
+  assert.doesNotMatch(file, /data-text="updates"|serviceWorker|location\.reload|id="offline"|id="update"|\bfetch\(/);
+  for (const t of Object.values(messages)) {
+    for (const key of ['checking','latest','updated','updateFailed','checkUpdate']) assert.ok(t[key]?.trim());
+    assert.ok(t.updates.includes('HTML') && t.fixedVersion.includes('HTML'));
+  }
+  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
+  assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
+  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
+});
+
+test('a download keeps the blank HTML for the displayed release', async () => {
+  const file = read('offline.html');
+  for (const match of [true,false]) {
+    const link = {href:'./offline.html'};
+    const urls = [];
+    runInNewContext(read('version.js')+'\n'+read('download.js'), {
+      document:{getElementById:()=>link,addEventListener(){}},
+      window:{caches:{}}, navigator:{serviceWorker:{ready:Promise.resolve({scope:'https://example.org/app/'})}},
+      caches:{match:async (url, options) => {
+        assert.equal(options.cacheName, 'webapp:https://example.org/app/:manual');
+        return new Response(match ? file : file.replace(read('version.js').trim(), "const RELEASE = 'other';"));
+      }},
+      URL:{createObjectURL(blob) { urls.push(blob); return 'blob:snapshot'; }}
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(link.href, match ? 'blob:snapshot' : './offline.html');
+    if (match) assert.equal(await urls[0].text(), file);
+  }
+});
+
+test('opening and worker replacement keep the installed release until a manual request', async () => {
+  const events = {}, calls = [], replies = [];
+  let online = 2, installed = 2;
+  const version = n => new Response("const RELEASE = 'v00" + n + "';");
+  const cache = {
+    match:async () => version(installed),
+    addAll:async requests => {
+      calls.push('install');
+      assert.ok(requests.length > 5);
+      if (online === 4) throw Error('incomplete download');
+      installed = online;
+    }
+  };
+  const self = {registration:{scope:'https://example.org/app/'},
+    addEventListener(type, fn) { events[type] = fn; }, skipWaiting(){}, clients:{claim(){}}};
+  runInNewContext(read('sw.js'), {self, Request:class {},
+    caches:{open:async () => cache, keys:async () => ['webapp:https://example.org/other/:manual']},
+    fetch:async url => { calls.push(url); return version(online); }});
+  let ready;
+  const event = {waitUntil(p) { ready = p; }, ports:[{postMessage:n => replies.push(n)}]};
+  for (const stage of ['install','activate']) {
+    events[stage](event);
+    await ready;
+  }
+  assert.deepEqual(calls, []);
+  for (online of [2,3,4]) {
+    events.message({...event, data:'check-and-update'});
+    await ready;
+  }
+  assert.deepEqual(calls,['./version.js','./version.js','install','./version.js','install']);
+  assert.deepEqual(replies,[2,3,null]);
+  assert.equal(installed,3);
+});
+
+test('only a click checks for updates and work in progress prevents a reload', async () => {
+  for (const busy of [0,1,2]) {
+    let checks = 0, reloads = 0;
+    const elements = {update:{}, updateStatus:{dataset:{}}, language:{addEventListener(){}},
+      undo:{hidden:busy !== 2}};
+    const document = {documentElement:{lang:'en'}, visibilityState:'visible',
+      getElementById:id => elements[id], querySelector:() => ({open:true})};
+    const active = {postMessage(message,[port]) {
+      assert.equal(message,'check-and-update');
+      checks++;
+      port.postMessage(10);
+    }};
+    const navigator = {serviceWorker:{register:async () => ({}), ready:Promise.resolve({active})}};
+    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', count:busy === 1 ? 1 : 0,
+      matchLanguage:() => null, URLSearchParams, MessageChannel, setTimeout, clearTimeout,
+      location:{protocol:'https:', search:'', reload:() => reloads++}});
+    assert.equal(checks,0);
+    await elements.update.onclick();
+    assert.equal(checks,1);
+    assert.equal(reloads,busy ? 0 : 1);
+    assert.equal(elements.updateStatus.textContent,messages.en.updated);
+  }
+});
+
+test('reserve extra space below the top inset', () => {
+  assert.match(read('index.html'), /viewport-fit=cover/);
+  const css = read('style.css');
+  assert.match(css, /calc\(env\(safe-area-inset-top,\s*0px\) \+ var\(--top-gap\)\)/);
+  assert.match(css, /--top-gap:\s*[1-9]\d*px/);
+});
+
+test('localized public directory names', () => {
+  const names = JSON.parse(read('tools/directory-names.json'));
+  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
+  validateDirectoryNames(names);
+});
+
+test('every home screen name matches its cached local manifest and stable launch path', () => {
+  const names = JSON.parse(read('tools/directory-names.json'));
+  const base = JSON.parse(read('manifest.webmanifest'));
+  assert.equal(base.name,'Counter');
+  assert.equal(base.short_name,base.name);
+  for (const [file,contents] of Object.entries(homeFiles())) {
+    assert.equal(read(file),contents,'Rebuild with node tools/offline.mjs');
+    assert.ok(read('sw.js').includes("'./"+file+"'"),file);
+  }
+  for (const [lang,label] of Object.entries(names)) {
+    const file = lang === 'en' ? 'manifest.webmanifest' : 'manifest-'+lang+'.webmanifest';
+    const manifest = JSON.parse(read(file));
+    assert.equal(manifest.lang,lang);
+    assert.equal(manifest.name,lang === 'en' ? 'Counter' : label);
+    assert.equal(manifest.short_name,manifest.name);
+    for (const field of ['scope','start_url','display','icons']) assert.deepEqual(manifest[field],base[field]);
+  }
+});
+
+test('language fallback works with blocked storage before app startup', () => {
+  for (const [primary,search,expected] of [
+    ['pl-PL','','Counter'],['zh-HK','','計數器'],['en','?lang=ja','カウンター'],['zh-Hans','','计数器']
+  ]) {
+    const document = {documentElement:{},querySelectorAll:()=>[],getElementById:()=>null};
+    runInNewContext(['locales.js','home-names.js','language.js'].map(read).join('\n'),{
+      location:{search}, URLSearchParams, navigator:{languages:[primary,'ja']}, document
+    });
+    assert.equal(document.title,expected);
+  }
+});
