@@ -33,7 +33,6 @@ header {
 .brand svg { width:1.46em; stroke-width:3.15 }
 #version { margin:3px auto 0 .7em; color:#73746c; font:clamp(12px,3.1vw,14px) ui-monospace,Consolas,monospace }
 header button,.globe { display:grid; place-items:center; width:clamp(44px,11vw,54px); height:46px; border-radius:14px; position:relative }
-#help { margin-right:-10px }
 header button svg,.globe svg { width:24px }
 .globe select { position:absolute; inset:0; width:100%; height:100%; opacity:0 }
 [aria-pressed=false] .waves,[aria-pressed=true] .mute { display:none }
@@ -78,7 +77,7 @@ header button svg,.globe svg { width:24px }
 }
 #drums span:first-child { border-radius:2cqw .65cqw .65cqw 2cqw }
 #drums span:last-child { border-radius:.65cqw 2cqw 2cqw .65cqw }
-.row { display:grid; grid-template-columns:30% 1fr 43%; align-items:center; padding:0 1.4cqw }
+.row { display:grid; grid-template-columns:30% 1fr 43%; align-items:center }
 .center { display:grid; place-items:center; height:100%; position:relative }
 .grille {
   width:18cqw; height:6cqw;
@@ -195,3 +194,40 @@ pre { white-space:pre-wrap }
 .actions button { flex:1 }
 .actions button[type=submit] { background:#a64014; color:white }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important } }
+
+/* Use the same top and bottom edges for the drums + controls and the plate. */
+main { position:relative }
+@media (max-aspect-ratio: 1099/1000) {
+  .panel, #add { width:min(100cqw,75cqh) }
+  main::after {
+    content:""; position:absolute; pointer-events:none;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 2.6dvh);
+    width:min(33%,155px); height:12px; border-radius:5px;
+    background:repeating-linear-gradient(#544c3a30 0 1px,#fffc 1px 2px,transparent 2px 5px);
+  }
+}
+@media (min-aspect-ratio:11/10) {
+  .panel { width:min(48cqw,125cqh); gap:min(3cqw,7.8cqh) }
+  #add { width:47cqw; height:calc(min(48cqw,125cqh) / 2.53 + min(3cqw,7.8cqh) + clamp(50px,min(8.16cqw,21.25cqh),86px)) }
+}
+@media (min-width:640px) and (min-height:550px) and (pointer:fine) {
+  body {
+    min-height:100dvh; display:grid; place-items:center;
+    background:radial-gradient(ellipse at 38% 14%,#f5f4ee,#d8d6cd);
+  }
+  main {
+    --rim:clamp(20px,3.6vmin,36px);
+    width:min(92vw,56dvh,540px); height:min(91dvh,868px);
+    padding:calc(.55 * var(--rim)) var(--rim) var(--rim);
+    background:linear-gradient(140deg,#faf9f4,#eeece4 65%,#e5e2d8);
+    border-radius:clamp(26px,4vmin,42px);
+    box-shadow:inset 1px 2px 2px white,inset -1px -2px 3px #c4c1b6,0 6px 0 #bfbbb1,
+      0 10px 9px #433d302b,0 25px 45px -10px #40392e3d;
+  }
+  main::after { bottom:calc(.6 * var(--rim)) }
+  .brand { font-size:20px }
+  @media (min-aspect-ratio:11/10) {
+    main { width:min(93vw,151dvh,1040px); height:auto; aspect-ratio:2.32; min-height:310px }
+    .mechanism { align-self:stretch }
+  }
+}
