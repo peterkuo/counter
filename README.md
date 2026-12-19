@@ -4,6 +4,10 @@
 
 A handheld tally counter for iPhone, iPad, Android phones, Android tablets and desktop browsers. Use one thumb in portrait or keep the number wheels on the left and the wide orange press plate on the right in landscape.
 
+## Page views
+
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webCounter/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+
 ## Count
 
 - Tap anywhere on the orange plate to add one. Tap **−** above the plate in portrait to correct a count. Keep your thumb on whichever side feels comfortable. Each tap changes the count once. With focus on the page, press **Space** to add one. A focused control keeps its own keyboard action.
@@ -13,7 +17,7 @@ A handheld tally counter for iPhone, iPad, Android phones, Android tablets and d
 
 ## Privacy
 
-The count, language and sound setting stay in local browser storage when available. Use one tab at a time. Different browsers, addresses and downloaded files may have separate counts. Clearing site data or closing a private session may erase them. The app needs no login and sends no counts or analytics. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) logs IP addresses for security when you visit the hosted site.
+The count, language and sound setting stay in local browser storage when available. Use one tab at a time. Different browsers, addresses and downloaded files may have separate counts. Clearing site data or closing a private session may erase them. The app needs no login and sends no counter values. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) logs IP addresses for security when you visit the hosted site.
 
 ## Updates and offline use
 
