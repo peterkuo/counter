@@ -15,9 +15,9 @@ A handheld tally counter for iPhone, iPad, Android phones, Android tablets and d
 
 The count, language and sound setting stay in local browser storage when available. Use one tab at a time. Different browsers, addresses and downloaded files may have separate counts. Clearing site data or closing a private session may erase them. The app needs no login and sends no counts or analytics. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) logs IP addresses for security when you visit the hosted site.
 
-## Manual updates and offline use
+## Updates and offline use
 
-Once cached, the website and Home Screen app keep the installed version. Choose **? → Check for updates and install** to check for and install a newer version. If the counter is in use, the update takes effect on the next launch. Clearing browser data or losing the cache can load the newest release.
+Browser tabs check for a newer release each time you open or reload the page. Installed apps keep a separate cached version. Use **? → Check for updates and install** inside the installed app to upgrade it. If the counter is in use, the update takes effect on the next launch. Clearing browser data or losing the cache can load the newest release.
 
 To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
 

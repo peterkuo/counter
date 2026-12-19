@@ -197,9 +197,8 @@ try {
   await p.selectOption('#language','zh-TW');
   await p.waitForFunction(() => !!navigator.serviceWorker.controller);
   await p.tap('#help');
-  await p.click('#update');
-  await p.waitForFunction(() => !document.querySelector('#update').disabled);
-  assert.equal(await p.textContent('#updateStatus'),'已是最新版。');
+  assert.equal(await p.isVisible('#update'),false);
+  assert.match(await p.textContent('[data-text=browserUpdates]'),/自動/);
   await p.tap('#close');
   await ctx.setOffline(true);
   await p.reload();
@@ -244,7 +243,7 @@ try {
     rmdirSync(dir);
   }
   assert.deepEqual(errors,[]);
-  console.log('OK manual update check, cached restart, three downloads, isolated offline file');
+  console.log('OK browser update notice, cached restart, three downloads, isolated offline file');
 } finally {
   await browser.close();
 }
