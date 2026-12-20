@@ -75,3 +75,7 @@
 - 共用 webApps.html 以「計數器」為主標題，webCounter 為專案代號。清單主標題由 catalog.local 獨立登記。已核對 Local v001、區網可開啟，正式站依本次授權建立。測試後從 kit 執行 node tools/catalog.mjs --refresh。私人網址不寫入專案。
 - 已同步共用規則快照、18 語系名稱及發版前檢查。本次已將握持穩定與長時間操作的人體工學加入共用 design.md 及 AGENTS.md 驗收清單。webCounter 最常用情境為單手直握 iPhone，已完成壓板預覽，實機握持待測。GitHub 公開 webApps 目錄隨首次發布登錄，部署後核對線上與離線目錄 18 語系搜尋、名稱、版本及 README 連結。
 - 已設定正式網址、18 語言連結與網站地圖。未設定統計與驗證，不沿用其他 App 資料。
+
+## v009 · 直接更名
+
+- webCounter 移至 [counter](https://peterkuo.github.io/counter/)，保留 Git 歷史、舊版封存與原有偏好儲存鍵。舊圖示可能需要從新網址重新加入主畫面。後續使用新專案名稱，較早的紀錄沿用當時路徑。

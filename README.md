@@ -1,12 +1,12 @@
-# Tally counter (webCounter)
+# Tally counter (counter)
 
-[Open the counter](https://peterkuo.github.io/webCounter/) · [All apps](https://peterkuo.github.io/webApps/)
+[Open the counter](https://peterkuo.github.io/counter/) · [All apps](https://peterkuo.github.io/apps/)
 
 A handheld tally counter for iPhone, iPad, Android phones, Android tablets and desktop browsers. Use one thumb in portrait or keep the number wheels on the left and the wide orange press plate on the right in landscape.
 
 ## Page views
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webCounter/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/counter/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
 
 ## Count
 
@@ -25,7 +25,7 @@ Browser tabs check for a newer release each time you open or reload the page. In
 
 To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
 
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open webCounter.html in a browser with JavaScript enabled. It works without a network or prior cache. The file contains no saved count or personal settings. Some mobile file viewers block scripts. Download it again for updates.
+With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open counter.html in a browser with JavaScript enabled. It works without a network or prior cache. The file contains no saved count or personal settings. Some mobile file viewers block scripts. Download it again for updates.
 
 Choose the language first. The suggested Home Screen name follows the current interface language, such as **Counter**, **計數器** or **カウンター**. Check the suggested name before saving. Existing icons may keep their original labels. The app always launches at the same address.
 
