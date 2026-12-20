@@ -1,0 +1,1490 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="webCounter — a simple offline counter for phones, tablets and desktops.">
+  <title>Counter</title>
+  <meta name="apple-mobile-web-app-title" content="Counter">
+  <meta name="application-name" content="Counter">
+  <meta name="robots" content="noindex">
+  <style>
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+:root {
+  color:#373b38; background:#eae8e0;
+  font:16px/1.5 system-ui, "Segoe UI", sans-serif;
+  -webkit-text-size-adjust:100%;
+  --top-gap:40px;
+  --gutter:clamp(16px,6vw,72px);
+  --line:#b9b6ac;
+}
+body { margin:0; background:radial-gradient(ellipse at 35% 0%, #faf9f3, #eeece4 66%, #e4e1d8); }
+button,select,input { color:inherit; font:inherit }
+button,select,.globe {
+  touch-action:manipulation; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+}
+button { border:0; padding:0; background:none; display:grid; place-items:center }
+button:focus-visible,.globe:focus-within,a:focus-visible,input:focus-visible { outline:3px solid #217672; outline-offset:4px }
+svg { display:block; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; pointer-events:none }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+main {
+  height:100vh; height:100dvh; min-height:420px;
+  padding:calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(env(safe-area-inset-right,0px),var(--gutter))
+          calc(env(safe-area-inset-bottom,0px) + 3vh) max(env(safe-area-inset-left,0px),var(--gutter));
+  display:grid; justify-items:center; grid-template-rows:auto minmax(0,1fr);
+  user-select:none; -webkit-user-select:none;
+}
+header {
+  display:flex; align-items:center; width:min(100%,600px); height:48px; color:#464944;
+  text-shadow:0 1px 0 white;
+}
+.brand { display:flex; align-items:center; gap:.42em; font-size:clamp(16px,4.7vw,23px); font-weight:700; letter-spacing:-.05em }
+.brand svg { width:1.46em; stroke-width:3.15 }
+#version { margin:3px auto 0 .7em; color:#73746c; font:clamp(12px,3.1vw,14px) ui-monospace,Consolas,monospace }
+header button,.globe { display:grid; place-items:center; width:clamp(44px,11vw,54px); height:46px; border-radius:14px; position:relative }
+header button svg,.globe svg { width:24px }
+.globe select { position:absolute; inset:0; width:100%; height:100%; opacity:0 }
+[aria-pressed=false] .waves,[aria-pressed=true] .mute { display:none }
+#sound[aria-pressed=true] { color:#ae461a }
+@media (hover:hover) {
+  header button:hover,.globe:hover { background:#0001 }
+}
+.mechanism {
+  width:min(100%,600px); display:flex; flex-direction:column; align-items:center;
+  justify-content:space-evenly; gap:12px; container-type:size;
+}
+.panel { width:min(100cqw,71cqh); display:grid; gap:min(7.4cqw,4.5cqh); container-type:inline-size }
+/* Recessed window with a narrow lip and a dark rubber seal. */
+#display {
+  width:100%; aspect-ratio:2.53; border-radius:6cqw;
+  background:linear-gradient(175deg,#a7a49a,#d5d2c7 52%,#fffef8); padding:2.1cqw;
+  box-shadow:inset 0 2px 3px #554c403b,0 2px 1px #fffefa,0 -1px 1px #726e642e;
+}
+#drums {
+  display:flex; gap:.74cqw; padding:.95cqw 3.3cqw; position:relative;
+  width:100%; height:100%; overflow:hidden; border-radius:4.1cqw;
+  background:linear-gradient(#1b1e1d,#303330 48%,#191c1a);
+  box-shadow:0 1px 2px #0009, inset 0 0 1.4cqw #000;
+}
+#drums::before,#drums::after {
+  content:""; position:absolute; top:50%; transform:translateY(-50%); border-block:1.45cqw solid transparent;
+  border-left:1.64cqw solid #ff9151; left:.8cqw; z-index:2;
+}
+#drums::after { transform:translateY(-50%) rotate(180deg); left:auto; right:.8cqw }
+#drums span {
+  flex:1; position:relative; overflow:hidden; border-radius:.65cqw;
+  background:linear-gradient(#181b19,#383c39 23%,#303431 56%,#252825 80%,#161816);
+  box-shadow:0 0 0 .26cqw #080908, inset .36cqw 0 .36cqw #ffffff28,inset -.6cqw 0 .6cqw #0005;
+}
+#drums svg {
+  position:absolute; inset:0; width:72%; height:72%; margin:auto; stroke-width:13;
+  stroke-linecap:butt; stroke-linejoin:round; color:#f8f7eb;
+}
+#drums span::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(#000b,transparent 17%,#ffffff0a 28%,transparent 40%,transparent 65%,#0001 81%,#000a);
+}
+#drums span:first-child { border-radius:2cqw .65cqw .65cqw 2cqw }
+#drums span:last-child { border-radius:.65cqw 2cqw 2cqw .65cqw }
+.row { display:grid; grid-template-columns:30% 1fr 43%; align-items:center }
+.center { display:grid; place-items:center; height:100%; position:relative }
+.grille {
+  width:18cqw; height:6cqw;
+  background:radial-gradient(circle,#615f57 22%,#9d9b91 31%,#fffefb 39%,transparent 48%) 0 0 / 3cqw 3cqw;
+}
+#undo { position:absolute; inset:0; background:#efede4; border-radius:10cqw; color:#95380e; font-weight:600; font-size:clamp(12px,3.5cqw,18px); line-height:1.2; overflow-wrap:anywhere }
+.key {
+  position:relative; border-radius:12cqw; height:clamp(50px,17cqw,86px);
+  padding:1.1cqw; background:linear-gradient(#a9a698,#e1dfd4); box-shadow:0 2px 2px #fff,inset 0 2px 3px #514d4654;
+}
+.key span {
+  display:flex; align-items:center; justify-content:center; gap:1.3cqw; background:linear-gradient(#fffef8,#ebe9e0);
+  width:100%; height:100%; border-radius:inherit; position:relative;
+  transform:translateY(-.85cqw); box-shadow:inset 0 2px 1px white,0 .75cqw .25cqw #b6b3ab,0 1.2cqw 1.5cqw #39352e54;
+  transition:transform 75ms,box-shadow 75ms;
+}
+.key:not(.miss):active span,.key.holding span { transform:translateY(0); box-shadow:inset 0 2px 2px white,0 1px 3px #51493d80 }
+#subtract span::before { content:""; width:10cqw; height:clamp(4px,1.42cqw,7px); border-radius:2px; background:#50534e; box-shadow:0 1px 0 #fff }
+#reset { touch-action:none }
+#reset svg { flex:none; width:clamp(19px,6cqw,29px); stroke-width:2.2 }
+#reset b { font-size:clamp(11px,3.55cqw,17px); line-height:1.1; font-weight:600; max-width:62%; overflow-wrap:anywhere }
+#reset span { overflow:hidden }
+#reset.holding span::before {
+  content:""; position:absolute; background:#ff9b5c; z-index:-1; inset:0; transform-origin:left;
+  animation:fill 1s linear both;
+}
+@keyframes fill { from{transform:scaleX(0)} to{transform:scaleX(1)} }
+/* The frame stays fixed while the entire orange plate moves a few pixels. */
+#add {
+  flex:none; position:relative; container-type:size;
+  width:100%; height:min(48cqh,96cqw,460px);
+  border-radius:clamp(26px,12cqw,66px);
+  background:linear-gradient(170deg,#a6a295,#d4d0c4 53%,#fffdf6);
+  box-shadow:0 2px 2px #fffffff2,0 -1px 1px #998e804d,inset 0 3px 6px #3c372c59;
+}
+#add::before, #add span {
+  --lip:clamp(6px,2.65cqmin,12px);
+  --travel:clamp(3px,1.35cqmin,6px);
+  position:absolute; inset:var(--lip);
+  border-radius:clamp(20px,9.5cqw,54px);
+  pointer-events:none;
+}
+#add::before {
+  content:""; background:#5b3724;
+  box-shadow:0 1px 2px #fff,inset 0 4px 9px #241a15;
+}
+#add span {
+  inset:calc(var(--lip) + 4px);
+  background:radial-gradient(ellipse at 43% 0%,#ffa361,#fa813b 49%,#ee6729);
+  transform:translateY(calc(-1 * var(--travel)));
+  box-shadow:inset 0 3px 3px #ffe7c2b8,inset 0 -4px 6px #ba43194d,
+             0 var(--travel) 0 #d7571b,0 calc(var(--travel) * 1.65) 1px #a63e16,
+             0 calc(var(--travel) * 2) 5px #6336197a,0 8px 14px #58341438;
+  transition:transform 75ms,box-shadow 75ms;
+}
+#add span::before,#add span::after {
+  content:""; position:absolute; inset:0; margin:auto;
+  width:clamp(55px,29cqmin,120px); height:clamp(10px,5cqmin,21px);
+  border-radius:100px; background:#fff9e9;
+  box-shadow:0 1px 1px #ffbc85,0 -1px 2px #a9451f75;
+}
+#add span::after { transform:rotate(90deg); box-shadow:none }
+#add:not(.miss):active span {
+  transform:translateY(1px); transition-duration:25ms;
+  box-shadow:inset 0 2px 3px #ffd7a98c,inset 0 -4px 6px #c7491a66,0 1px 2px #853619,0 3px 6px #46260961;
+}
+#add[aria-disabled=true] span { filter:saturate(.35) }
+aside { position:fixed; bottom:env(safe-area-inset-bottom,0px); color:#852f15; background:#fff4e1; font-size:13px; text-align:center; pointer-events:none }
+@media (min-aspect-ratio: 11/10) {
+  :root { --gutter:6vw }
+  main { min-height:285px; padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5vh) }
+  header,.mechanism { width:min(100%,1240px) }
+  .mechanism { flex-direction:row; justify-content:space-between; gap:0 }
+  .panel { width:min(49cqw,120cqh) }
+  #add { width:46cqw; height:min(86cqh,49cqw,500px); border-radius:clamp(26px,5.5cqw,66px) }
+}
+@media (max-height:650px) {
+  :root { --top-gap:28px }
+  header { height:44px }
+  .brand { font-size:17px }
+  header button,.globe { width:44px }
+}
+@media (max-height:450px) and (orientation:landscape) {
+  main { --gutter:5.4vw }
+}
+@media (max-width:350px) {
+  :root { --gutter:14px }
+  .brand { font-size:15px }
+  #version { margin-left:4px; font-size:10px }
+  header button,.globe { width:42px }
+}
+dialog {
+  background:#faf9f4; color:#323732; border:none; border-radius:24px; padding:24px; width:min(92vw,480px);
+  max-height:80dvh; box-shadow:0 14px 80px #23231540; overflow-wrap:anywhere;
+}
+dialog::backdrop { background:#28271f66 }
+dialog form:first-child:not(#editForm),.actions { display:flex; align-items:center; justify-content:space-between; gap:12px }
+dialog h2 { margin:0; font-size:21px }
+dialog h3 { margin-bottom:.3em; font-size:16px }
+dialog p { margin:.5em 0 1em }
+dialog button,dialog a { border-radius:12px; min-height:44px; padding:9px 14px; font-weight:600; background:#e8e6de }
+dialog a { display:block; color:#305752; text-align:center }
+#close { font-size:24px; height:44px; line-height:1 }
+#update { width:100%; margin-bottom:10px }
+#updateStatus:not(:empty) { display:block; margin:12px 0; color:#8b3918 }
+#offline small { display:block }
+footer { border-top:1px solid var(--line); margin-top:20px; padding-top:14px; font-size:14px }
+pre { white-space:pre-wrap }
+#editor { width:min(90vw,360px) }
+#editor.above-keyboard {
+  --edge: max(6px,env(safe-area-inset-top,0px));
+  top:calc(var(--visible-top) + var(--edge));
+  bottom:calc(100% - var(--visible-top) - var(--visible-height) + 6px);
+  max-height:calc(var(--visible-height) - var(--edge) - 6px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+#editor.above-keyboard { padding-block:10px }
+#editor.above-keyboard #number { margin-top:5px }
+#number { width:100%; font-size:36px; font-variant-numeric:tabular-nums; text-align:center; border:1px solid var(--line); border-radius:12px; padding:6px; margin-top:15px }
+#range { text-align:center; font-size:14px }
+#number[aria-invalid=true] { border:2px solid #b03819 }
+#number[aria-invalid=true] + p { color:#ae3819; font-weight:bold }
+.actions button { flex:1 }
+.actions button[type=submit] { background:#a64014; color:white }
+@media (prefers-reduced-motion:reduce) { * { transition:none !important } }
+
+/* Use the same top and bottom edges for the drums + controls and the plate. */
+main { position:relative }
+@media (max-aspect-ratio: 1099/1000) {
+  .panel, #add { width:min(100cqw,75cqh) }
+  main::after {
+    content:""; position:absolute; pointer-events:none;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 2.6dvh);
+    width:min(33%,155px); height:12px; border-radius:5px;
+    background:repeating-linear-gradient(#544c3a30 0 1px,#fffc 1px 2px,transparent 2px 5px);
+  }
+}
+@media (min-aspect-ratio:11/10) {
+  .panel { width:min(48cqw,125cqh); gap:min(3cqw,7.8cqh) }
+  #add { width:47cqw; height:calc(min(48cqw,125cqh) / 2.53 + min(3cqw,7.8cqh) + clamp(50px,min(8.16cqw,21.25cqh),86px)) }
+}
+@media (min-width:640px) and (min-height:550px) and (pointer:fine) {
+  body {
+    min-height:100dvh; display:grid; place-items:center;
+    background:radial-gradient(ellipse at 38% 14%,#f5f4ee,#d8d6cd);
+  }
+  main {
+    --rim:clamp(20px,3.6vmin,36px);
+    width:min(92vw,56dvh,540px); height:min(91dvh,868px);
+    padding:calc(.55 * var(--rim)) var(--rim) var(--rim);
+    background:linear-gradient(140deg,#faf9f4,#eeece4 65%,#e5e2d8);
+    border-radius:clamp(26px,4vmin,42px);
+    box-shadow:inset 1px 2px 2px white,inset -1px -2px 3px #c4c1b6,0 6px 0 #bfbbb1,
+      0 10px 9px #433d302b,0 25px 45px -10px #40392e3d;
+  }
+  main::after { bottom:calc(.6 * var(--rim)) }
+  .brand { font-size:20px }
+  @media (min-aspect-ratio:11/10) {
+    main { width:min(93vw,151dvh,1040px); height:auto; aspect-ratio:2.32; min-height:310px }
+    .mechanism { align-self:stretch }
+  }
+}
+
+/* Keep the release chooser inside Help. Allow long labels and large text. */
+#versions, #versions * { box-sizing:border-box }
+#versions { margin-block:1rem; border-block:1px solid color-mix(in srgb, currentColor 22%, transparent); overflow-wrap:anywhere }
+#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
+#versions[open] { padding-bottom:10px }
+#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
+.current-version { font-weight:600 }
+#pastVersions { list-style:none; padding:0; margin:0 }
+#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid color-mix(in srgb, currentColor 22%, transparent); flex-wrap:wrap }
+#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
+#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:inherit }
+#pastVersions a,#allVersions { position:static; height:auto; border:0; margin:0; display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:color-mix(in srgb, currentColor 13%, transparent); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
+#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
+#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
+#allVersions { width:100%; margin-top:4px; cursor:pointer }
+#versions [hidden] { display:none }
+#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
+#pastVersions a:active { opacity:.72 }
+</style>
+</head>
+<body>
+  <main dir="ltr">
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 32 28" aria-hidden="true"><path d="M5 4v20M12 4v20M19 4v20M26 4v20"/><path stroke="#d75b21" d="M2 21 29 7"/></svg>
+        webCounter
+      </div>
+      <small id="version"></small>
+      <button id="sound" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="mute" d="m16 10 5 5m0-5-5 5"/><path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg>
+      </button>
+      <label class="globe">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M3 12h18"/></svg>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="help" aria-label="Help" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.7 2.7 0 1 1 4 2.3c-1 .6-1.3 1.1-1.3 2.1m0 3.1v.1"/></svg>
+      </button>
+    </header>
+    <div class="mechanism">
+      <div class="panel">
+        <button id="display" aria-haspopup="dialog">
+          <span id="drums" aria-hidden="true"></span>
+        </button>
+        <output id="value" class="sr" aria-live="polite">0</output>
+        <div class="row">
+          <button id="reset" class="key">
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.3 9.5A8 8 0 1 1 5 16"/></svg>
+            <b data-text="hold" dir="auto">Hold</b></span>
+          </button>
+          <div class="center">
+            <div class="grille" aria-hidden="true"></div>
+            <button id="undo" hidden data-text="undo" dir="auto">Undo</button>
+          </div>
+          <button id="subtract" class="key" aria-label="−1"><span></span></button>
+        </div>
+      </div>
+      <button id="add" aria-label="+1"><span></span></button>
+    </div>
+    <aside id="warning" role="status" hidden data-text="storage" dir="auto"></aside>
+    <aside id="audioError" role="alert" hidden data-text="audioError" dir="auto"></aside>
+  </main>
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <p data-text="usage"></p>
+    <p data-text="tips"></p>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+    </footer>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editTitle">
+    <form id="editForm" novalidate>
+      <h2 id="editTitle" data-text="edit">Set count</h2>
+      <input id="number" type="text" inputmode="numeric" autocomplete="off" dir="ltr"
+             aria-labelledby="editTitle" aria-describedby="range" autofocus>
+      <p id="range" dir="ltr">0 – 999999</p>
+      <div class="actions">
+        <button id="cancel" type="button" data-text="cancel">Cancel</button>
+        <button type="submit" data-text="set">Set</button>
+      </div>
+    </form>
+  </dialog>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "Use the button above to update this installed app.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "hold": "Hold",
+    "reset": "Hold to reset",
+    "undo": "Undo",
+    "edit": "Set count",
+    "cancel": "Cancel",
+    "set": "Set",
+    "sound": "Button sound",
+    "storage": "Count not saved on this device.",
+    "audioError": "Sound unavailable.",
+    "usage": "Press + or − once per item. Tap the digits to set a value. Hold ↺ for one second to reset. Undo within six seconds before counting again.",
+    "tips": "Space adds one when the page has focus. The count stays in this browser when storage is available. Check device volume if you cannot hear clicks."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "瀏覽器每次開啟都會自動查版，有新版就更新。",
+    "updates": "安裝版保留目前版本。按上方按鈕才會檢查並安裝新版。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "hold": "長按",
+    "reset": "長按歸零",
+    "undo": "復原",
+    "edit": "設定數字",
+    "cancel": "取消",
+    "set": "確定",
+    "sound": "按鍵聲",
+    "storage": "無法儲存，離開後數字可能會消失。",
+    "audioError": "目前無法播放按鍵聲。",
+    "usage": "每按一下 ＋ 或 − 就加減 1。點數字可直接修改。長按 ↺ 一秒歸零，放開或滑開可取消。歸零後，趁還沒繼續計數，六秒內可復原。",
+    "tips": "焦點在頁面時，按空白鍵加 1。數字會自動保存在這個瀏覽器。開啟按鍵聲後若聽不到，請檢查音量與靜音設定。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "安装版仅在你按上方按钮时更新。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "hold": "长按",
+    "reset": "长按归零",
+    "undo": "撤销",
+    "edit": "设置数字",
+    "cancel": "取消",
+    "set": "确定",
+    "sound": "按键音",
+    "storage": "无法保存，离开后数字可能丢失。",
+    "audioError": "无法播放按键音。",
+    "usage": "每按一下 ＋ 或 − 就加减 1。点击数字可修改。长按 ↺ 一秒归零，提前松开可取消。归零后六秒内可撤销，继续计数后除外。",
+    "tips": "页面获得焦点时按空格键加 1。数字自动保存在此浏览器。若听不到按键音，请检查音量和静音设置。"
+  },
+  "ja": {
+    "name": "日本語",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は上のボタンで更新します。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "hold": "長押し",
+    "reset": "長押しでリセット",
+    "undo": "元に戻す",
+    "edit": "数値を設定",
+    "cancel": "キャンセル",
+    "set": "決定",
+    "sound": "操作音",
+    "storage": "数値を保存できません。",
+    "audioError": "音を再生できません。",
+    "usage": "＋ または − で 1 ずつ増減します。数字をタップして変更できます。↺ を 1 秒長押しでリセット。次の操作前なら 6 秒以内に元に戻せます。",
+    "tips": "ページにフォーカスがある時はスペースで 1 増えます。数値はこのブラウザに保存されます。音が出ない場合は音量と消音設定をご確認ください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치한 앱은 위 버튼을 눌러 업데이트하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "hold": "길게",
+    "reset": "길게 눌러 초기화",
+    "undo": "실행 취소",
+    "edit": "숫자 설정",
+    "cancel": "취소",
+    "set": "확인",
+    "sound": "버튼 소리",
+    "storage": "숫자를 저장할 수 없습니다.",
+    "audioError": "소리를 재생할 수 없습니다.",
+    "usage": "＋ 또는 −를 누르면 1씩 바뀝니다. 숫자를 눌러 수정하세요. ↺를 1초간 누르면 초기화됩니다. 다시 세기 전 6초 이내에 취소할 수 있습니다.",
+    "tips": "페이지에 초점이 있을 때 스페이스바로 1을 더합니다. 숫자는 이 브라우저에 저장됩니다. 소리가 안 나면 기기 음량과 무음 설정을 확인하세요."
+  },
+  "es": {
+    "name": "Español",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Usa el botón de arriba para actualizar la aplicación instalada.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "hold": "Mantén",
+    "reset": "Mantén pulsado para poner a cero",
+    "undo": "Deshacer",
+    "edit": "Fijar valor",
+    "cancel": "Cancelar",
+    "set": "Aceptar",
+    "sound": "Sonido de teclas",
+    "storage": "No se pudo guardar el valor.",
+    "audioError": "Sonido no disponible.",
+    "usage": "Pulsa + o − para cambiar de uno en uno. Toca las cifras para editar. Mantén ↺ un segundo para poner a cero. Puedes deshacerlo durante seis segundos antes de volver a contar.",
+    "tips": "La barra espaciadora suma uno con el foco en la página. El valor se guarda en este navegador. Si no oyes los clics, comprueba el volumen y el modo silencio."
+  },
+  "pt": {
+    "name": "Português",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Use o botão acima para atualizar o app instalado.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "hold": "Segure",
+    "reset": "Segure para zerar",
+    "undo": "Desfazer",
+    "edit": "Definir valor",
+    "cancel": "Cancelar",
+    "set": "OK",
+    "sound": "Som das teclas",
+    "storage": "Não foi possível salvar a contagem.",
+    "audioError": "Som indisponível.",
+    "usage": "Toque em + ou − para mudar de um em um. Toque nos números para editar. Segure ↺ por um segundo para zerar. Desfaça em até seis segundos antes de voltar a contar.",
+    "tips": "Com o foco na página, a barra de espaço soma um. A contagem fica neste navegador. Se não ouvir os cliques, confira o volume e o modo silencioso."
+  },
+  "fr": {
+    "name": "Français",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Utilisez le bouton ci-dessus pour mettre à jour l’application installée.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "hold": "Tenir",
+    "reset": "Maintenir pour remettre à zéro",
+    "undo": "Annuler",
+    "edit": "Régler la valeur",
+    "cancel": "Annuler",
+    "set": "Valider",
+    "sound": "Son des touches",
+    "storage": "Valeur non enregistrée.",
+    "audioError": "Son indisponible.",
+    "usage": "Appuyez sur + ou − pour compter par unité. Touchez les chiffres pour les modifier. Maintenez ↺ une seconde pour remettre à zéro. Annulation possible pendant six secondes avant de reprendre.",
+    "tips": "La barre d’espace ajoute une unité quand la page a le focus. La valeur est mémorisée dans ce navigateur. Si besoin, vérifiez le volume et le mode silencieux."
+  },
+  "de": {
+    "name": "Deutsch",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Die installierte App wird nur über die Schaltfläche oben aktualisiert.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "hold": "Halten",
+    "reset": "Zum Zurücksetzen gedrückt halten",
+    "undo": "Zurück",
+    "edit": "Zählerstand",
+    "cancel": "Abbrechen",
+    "set": "OK",
+    "sound": "Tastenton",
+    "storage": "Zählerstand nicht gespeichert.",
+    "audioError": "Ton nicht verfügbar.",
+    "usage": "Mit + oder − in Einerschritten zählen. Zum Ändern auf die Zahl tippen. Zum Zurücksetzen ↺ eine Sekunde halten. Vor dem Weiterzählen sechs Sekunden lang rückgängig machbar.",
+    "tips": "Bei Seitenfokus erhöht die Leertaste den Wert um eins. Dieser Browser speichert den Stand. Bei fehlendem Ton Lautstärke und Stummschaltung prüfen."
+  },
+  "it": {
+    "name": "Italiano",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Usa il pulsante sopra per aggiornare l’app installata.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "hold": "Tieni",
+    "reset": "Tieni premuto per azzerare",
+    "undo": "Annulla",
+    "edit": "Imposta valore",
+    "cancel": "Annulla",
+    "set": "OK",
+    "sound": "Suono dei tasti",
+    "storage": "Valore non salvato.",
+    "audioError": "Suono non disponibile.",
+    "usage": "Premi + o − per contare di uno in uno. Tocca le cifre per modificarle. Tieni premuto ↺ per un secondo per azzerare. Puoi annullare entro sei secondi prima di ricominciare.",
+    "tips": "La barra spaziatrice aggiunge uno quando la pagina è attiva. Il valore resta nel browser. Se non senti i clic, controlla il volume e la modalità silenziosa."
+  },
+  "ru": {
+    "name": "Русский",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Обновите установленное приложение кнопкой выше.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "hold": "Зажать",
+    "reset": "Удерживайте для сброса",
+    "undo": "Вернуть",
+    "edit": "Задать число",
+    "cancel": "Отмена",
+    "set": "ОК",
+    "sound": "Звук кнопок",
+    "storage": "Число не сохранено.",
+    "audioError": "Звук недоступен.",
+    "usage": "Нажмите + или − для изменения на единицу. Коснитесь цифр для ввода числа. Удерживайте ↺ секунду для сброса. Отмена доступна шесть секунд до продолжения счёта.",
+    "tips": "Пробел добавляет единицу, когда фокус на странице. Число сохраняется в браузере. Если звука нет, проверьте громкость и беззвучный режим."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı yukarıdaki düğmeyle güncelleyin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "hold": "Basılı tut",
+    "reset": "Sıfırlamak için basılı tutun",
+    "undo": "Geri al",
+    "edit": "Sayıyı ayarla",
+    "cancel": "İptal",
+    "set": "Tamam",
+    "sound": "Tuş sesi",
+    "storage": "Sayı kaydedilemedi.",
+    "audioError": "Ses kullanılamıyor.",
+    "usage": "Birer birer saymak için + veya − tuşuna, düzenlemek için sayıya dokunun. Sıfırlamak için ↺ tuşunu bir saniye basılı tutun. Yeniden saymaya başlamadan altı saniye içinde geri alabilirsiniz.",
+    "tips": "Odak sayfadayken boşluk tuşu bir ekler. Sayı bu tarayıcıda saklanır. Ses yoksa ses düzeyini ve sessiz modu kontrol edin."
+  },
+  "ar": {
+    "name": "العربية",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اضغط على الزر أعلاه.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "hold": "اضغط مطولًا",
+    "reset": "اضغط مطولًا للتصفير",
+    "undo": "تراجع",
+    "edit": "ضبط العدد",
+    "cancel": "إلغاء",
+    "set": "تأكيد",
+    "sound": "صوت الأزرار",
+    "storage": "تعذّر حفظ العدد.",
+    "audioError": "الصوت غير متاح.",
+    "usage": "اضغط على + أو − لتغيير العدد بمقدار واحد. المس الأرقام للتعديل. اضغط على ↺ لثانية للتصفير. يمكنك التراجع خلال ست ثوانٍ قبل استئناف العد.",
+    "tips": "يزيد مفتاح المسافة العدد بواحد عند التركيز على الصفحة. يُحفظ العدد في هذا المتصفح. إذا لم تسمع النقرات فتحقق من مستوى الصوت والوضع الصامت."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को ऊपर के बटन से अपडेट करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "hold": "दबाकर रखें",
+    "reset": "शून्य करने के लिए दबाकर रखें",
+    "undo": "पूर्ववत",
+    "edit": "गिनती तय करें",
+    "cancel": "रद्द करें",
+    "set": "ठीक है",
+    "sound": "बटन की आवाज़",
+    "storage": "गिनती सेव नहीं हुई।",
+    "audioError": "आवाज़ उपलब्ध नहीं है।",
+    "usage": "एक-एक करके गिनने के लिए + या − दबाएँ। बदलने के लिए अंक छुएँ। शून्य करने के लिए ↺ एक सेकंड दबाकर रखें। फिर से गिनने से पहले छह सेकंड में इसे पूर्ववत कर सकते हैं।",
+    "tips": "पेज पर फ़ोकस होने पर स्पेस बार से एक जुड़ता है। गिनती इसी ब्राउज़र में सेव होती है। आवाज़ न आए तो वॉल्यूम और साइलेंट मोड जाँचें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে উপরের বোতাম চাপুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "hold": "ধরে রাখুন",
+    "reset": "শূন্য করতে চেপে রাখুন",
+    "undo": "ফেরান",
+    "edit": "সংখ্যা নির্ধারণ",
+    "cancel": "বাতিল",
+    "set": "ঠিক আছে",
+    "sound": "বোতামের শব্দ",
+    "storage": "সংখ্যা সংরক্ষণ করা যায়নি।",
+    "audioError": "শব্দ চালানো যাচ্ছে না।",
+    "usage": "এক করে বাড়াতে বা কমাতে + বা − চাপুন। সংখ্যা বদলাতে অঙ্কে ট্যাপ করুন। শূন্য করতে ↺ এক সেকেন্ড ধরে রাখুন। আবার গণনা শুরুর আগে ছয় সেকেন্ডের মধ্যে ফেরাতে পারবেন।",
+    "tips": "পৃষ্ঠায় ফোকাস থাকলে স্পেস চাপলে এক যোগ হয়। সংখ্যা এই ব্রাউজারে থাকে। শব্দ না শুনলে ভলিউম ও সাইলেন্ট মোড পরীক্ষা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Perbarui aplikasi terinstal dengan tombol di atas.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "hold": "Tahan",
+    "reset": "Tahan untuk mengatur ulang",
+    "undo": "Urungkan",
+    "edit": "Atur angka",
+    "cancel": "Batal",
+    "set": "OK",
+    "sound": "Suara tombol",
+    "storage": "Angka tidak tersimpan.",
+    "audioError": "Suara tidak tersedia.",
+    "usage": "Tekan + atau − untuk mengubah satu per satu. Ketuk angka untuk mengedit. Tahan ↺ satu detik untuk kembali ke nol. Urungkan dalam enam detik sebelum menghitung lagi.",
+    "tips": "Spasi menambah satu saat halaman aktif. Angka disimpan di peramban ini. Jika klik tidak terdengar, periksa volume dan mode senyap."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Dùng nút phía trên để cập nhật ứng dụng đã cài.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "hold": "Giữ",
+    "reset": "Giữ để về 0",
+    "undo": "Hoàn tác",
+    "edit": "Đặt số",
+    "cancel": "Hủy",
+    "set": "OK",
+    "sound": "Âm phím",
+    "storage": "Không lưu được số.",
+    "audioError": "Không phát được âm thanh.",
+    "usage": "Nhấn + hoặc − để thay đổi từng đơn vị. Chạm vào số để sửa. Giữ ↺ một giây để về 0. Có thể hoàn tác trong sáu giây trước khi đếm tiếp.",
+    "tips": "Phím cách cộng một khi trang được chọn. Số được lưu trong trình duyệt này. Nếu không nghe tiếng bấm, hãy kiểm tra âm lượng và chế độ im lặng."
+  },
+  "th": {
+    "name": "ไทย",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "กดปุ่มด้านบนเพื่ออัปเดตแอปที่ติดตั้ง",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "hold": "กดค้าง",
+    "reset": "กดค้างเพื่อรีเซ็ต",
+    "undo": "เลิกทำ",
+    "edit": "ตั้งค่าตัวเลข",
+    "cancel": "ยกเลิก",
+    "set": "ตกลง",
+    "sound": "เสียงปุ่ม",
+    "storage": "บันทึกจำนวนไม่ได้",
+    "audioError": "เล่นเสียงไม่ได้",
+    "usage": "กด + หรือ − เพื่อเปลี่ยนทีละหนึ่ง แตะตัวเลขเพื่อแก้ไข กด ↺ ค้างหนึ่งวินาทีเพื่อคืนค่าเป็นศูนย์ เลิกทำได้ภายในหกวินาทีก่อนนับต่อ",
+    "tips": "เมื่อโฟกัสอยู่ที่หน้าเว็บ กดแป้นเว้นวรรคเพื่อเพิ่มหนึ่ง จำนวนจะบันทึกไว้ในเบราว์เซอร์นี้ หากไม่ได้ยินเสียงให้ตรวจสอบระดับเสียงและโหมดปิดเสียง"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+
+// Version history in Help.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry."
+  },
+  "zh-TW": {
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。"
+  },
+  "zh-CN": {
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。"
+  },
+  "ja": {
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。"
+  },
+  "ko": {
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요."
+  },
+  "es": {
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial."
+  },
+  "pt": {
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente."
+  },
+  "fr": {
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique."
+  },
+  "de": {
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut."
+  },
+  "it": {
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia."
+  },
+  "ru": {
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий."
+  },
+  "tr": {
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın."
+  },
+  "ar": {
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا."
+  },
+  "hi": {
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।"
+  },
+  "bn": {
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।"
+  },
+  "id": {
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi."
+  },
+  "vi": {
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản."
+  },
+  "th": {
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
+  }
+})) Object.assign(messages[code],labels);
+</script>
+<script>
+// Generated from the directory labels and the English manifest.
+const homeNames = {
+  "en": "Counter",
+  "zh-TW": "計數器",
+  "zh-CN": "计数器",
+  "ja": "カウンター",
+  "ko": "계수기",
+  "es": "Contador",
+  "pt": "Contador",
+  "fr": "Compteur",
+  "de": "Handzähler",
+  "it": "Contatore",
+  "ru": "Счётчик",
+  "tr": "Sayaç",
+  "ar": "عدّاد",
+  "hi": "गिनती काउंटर",
+  "bn": "গণনাযন্ত্র",
+  "id": "Penghitung",
+  "vi": "Bộ đếm",
+  "th": "เครื่องนับ"
+};
+</script>
+<script>
+'use strict';
+
+// Resolve the language before exposing a manifest to the browser. Reuse the
+// same decision for the page, the iOS icon label and the next install prompt.
+const storageKey = 'webCounter.language';
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:webCounter:v007:' + storageKey)); } catch {}
+
+function updateLanguage() {
+  const code = choice || detectLanguage(navigator.languages,navigator.language);
+  const name = homeNames[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = name;
+  for (const meta of document.querySelectorAll('meta[name="apple-mobile-web-app-title"],meta[name="application-name"]')) {
+    meta.content = name;
+  }
+  const manifest = document.getElementById('installManifest');
+  if (manifest) {
+    const path = code === 'en' ? './manifest.webmanifest' : './manifest-'+code+'.webmanifest';
+    if (manifest.getAttribute('href') !== path) manifest.setAttribute('href',path);
+  }
+  return code;
+}
+updateLanguage();
+</script>
+<script>
+const RELEASE = 'v007';
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const language = el('language');
+const dialog = document.querySelector('dialog');
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+
+function translate() {
+  const code = updateLanguage();
+  const t = messages[code];
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language','help','close','sound','reset']) el(id).setAttribute('aria-label',t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  paint();
+}
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:webCounter:v007:' + storageKey, choice);
+    else localStorage.removeItem('archive:webCounter:v007:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null,'',url);
+  }
+  translate();
+};
+window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+el('help').onclick = () => { stopHold(); dialog.showModal(); };
+
+const limit = 999999;
+const display = el('display');
+const drums = el('drums');
+const reset = el('reset');
+const editor = el('editor');
+
+// A software keyboard can shrink the visible area without resizing the page.
+if (window.visualViewport) {
+  const view = window.visualViewport;
+  const panel = editor;
+  let frame;
+  function fitPanel() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const raised = panel.open && view.scale === 1 && view.height < innerHeight - 1;
+      panel.classList.toggle('above-keyboard', raised);
+      if (!raised) {
+        panel.style.removeProperty('--visible-top');
+        panel.style.removeProperty('--visible-height');
+        return;
+      }
+      panel.style.setProperty('--visible-top', view.offsetTop + 'px');
+      panel.style.setProperty('--visible-height', view.height + 'px');
+      // Scroll only the dialog. Leave it free to scroll by hand afterwards.
+      const field = document.activeElement;
+      if (!panel.contains(field) || !field.matches('input')) return;
+      const bounds = panel.getBoundingClientRect();
+      const area = field.getBoundingClientRect();
+      if (area.top < bounds.top + 6) panel.scrollTop += area.top - bounds.top - 6;
+      else if (area.bottom > bounds.bottom - 6) panel.scrollTop += area.bottom - bounds.bottom + 6;
+    });
+  }
+  panel.addEventListener('focusin', fitPanel);
+  panel.addEventListener('submit', fitPanel);
+  panel.addEventListener('close', fitPanel);
+  view.addEventListener('resize', fitPanel);
+  view.addEventListener('scroll', () => {
+    if (panel.classList.contains('above-keyboard')) panel.style.setProperty('--visible-top', view.offsetTop + 'px');
+  });
+}
+
+const number = el('number');
+let count = 0;
+let sound = false;
+let undoCount = null;
+let undoTimer;
+let hold;
+let audio;
+const keys = {count:'webCounter.count', sound:'webCounter.sound'};
+try {
+  const saved = Number(localStorage.getItem('archive:webCounter:v007:' + keys.count));
+  if (Number.isInteger(saved) && saved >= 0 && saved <= limit) count = saved;
+  sound = localStorage.getItem('archive:webCounter:v007:' + keys.sound) === 'true';
+} catch { el('warning').hidden = false; }
+
+function save(key, value) {
+  try { localStorage.setItem('archive:webCounter:v007:' + keys[key], String(value)); }
+  catch { el('warning').hidden = false; }
+}
+
+// Original strokes on a 60 × 96 grid keep the wheels identical across platforms.
+const glyphs = [
+  'M30 9Q10 9 10 31V65Q10 87 30 87T50 65V31Q50 9 30 9Z',
+  'M14 23 33 10V92',
+  'M11 30C11 2 50 2 50 28Q50 38 38 50L10 82V86H51',
+  'M11 25C14 2 50 4 49 27Q49 46 30 46H27Q51 44 51 67C51 93 13 94 9 70',
+  'M42 92V10H39L7 62H54',
+  'M48 10H15L12 45Q19 38 31 38Q51 38 51 62Q51 87 30 87Q13 87 10 71',
+  'M48 22Q44 9 31 9Q10 9 10 41V64Q10 87 30 87Q50 87 50 63Q50 41 31 41Q10 41 10 63',
+  'M9 10H50V14Q26 49 22 92',
+  'M30 46C6 46 6 9 30 9S54 46 30 46C3 46 3 87 30 87S57 46 30 46Z',
+  'M12 74Q16 87 29 87Q50 87 50 55V32Q50 9 30 9Q10 9 10 33Q10 55 29 55Q50 55 50 33'
+];
+function paint(direction = 0) {
+  const text = String(count).padStart(4,'0');
+  if (drums.childElementCount !== text.length) {
+    drums.replaceChildren(...Array.from(text, () => document.createElement('span')));
+    direction = 0;
+  }
+  for (const [index, wheel] of Array.from(drums.children).entries()) {
+    const digit = text[index];
+    if (digit === wheel.dataset.digit) continue;
+    const previous = wheel.lastElementChild;
+    wheel.dataset.digit = digit;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 60 96');
+    const path = document.createElementNS(svg.namespaceURI,'path');
+    path.setAttribute('d',glyphs[digit]);
+    svg.append(path);
+    wheel.replaceChildren(svg);
+    if (!direction || !svg.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+    wheel.prepend(previous);
+    const offset = direction * wheel.clientHeight;
+    const move = (node,from,to) => node.animate(
+      [from,to].map(y => ({transform:'translateY('+y+'px)'})),
+      {duration:115, easing:'cubic-bezier(.2,.65,.32,1)', fill:'forwards'});
+    move(previous,0,-offset).onfinish = () => previous.remove();
+    move(svg,offset,0);
+  }
+  el('value').textContent = count;
+  display.setAttribute('aria-label',messages[document.documentElement.lang].edit + ' · ' + count);
+  el('subtract').setAttribute('aria-disabled',count === 0);
+  el('add').setAttribute('aria-disabled',count === limit);
+  reset.setAttribute('aria-disabled',count === 0);
+  el('sound').setAttribute('aria-pressed',sound);
+}
+
+function feedback(vibrate = true) {
+  if (vibrate) { try { navigator.vibrate?.(12); } catch {} }
+  if (!sound) return;
+  try {
+    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume().catch(audioFailure);
+    // Two short, damped strikes from the button and the detent.
+    for (const [delay,hz,level] of [[0,870,.17],[.022,510,.11]]) {
+      const start = audio.currentTime + delay;
+      const oscillator = audio.createOscillator();
+      const amp = audio.createGain();
+      oscillator.type = 'triangle';
+      oscillator.frequency.setValueAtTime(hz,start);
+      oscillator.frequency.exponentialRampToValueAtTime(hz*.55,start+.022);
+      amp.gain.setValueAtTime(level,start);
+      amp.gain.exponentialRampToValueAtTime(.0001,start+.032);
+      oscillator.connect(amp).connect(audio.destination);
+      oscillator.start(start);
+      oscillator.stop(start+.04);
+    }
+  } catch { audioFailure(); }
+}
+function audioFailure() {
+  sound = false;
+  save('sound',sound);
+  el('sound').setAttribute('aria-pressed','false');
+  el('audioError').hidden = false;
+}
+el('sound').onclick = () => {
+  el('audioError').hidden = true;
+  sound = !sound;
+  save('sound',sound);
+  el('sound').setAttribute('aria-pressed',sound);
+  feedback(false);
+};
+
+function forgetUndo() {
+  clearTimeout(undoTimer);
+  undoCount = null;
+  el('undo').hidden = true;
+}
+function change(next, direction = 0) {
+  stopHold();
+  if (next < 0 || next > limit || next === count) return;
+  forgetUndo();
+  count = next;
+  save('count',count);
+  paint(direction);
+  feedback();
+}
+// A browser can retarget a near miss to the closest button and move the
+// synthesized click coordinates. Check the original contact against the skin.
+for (const button of [el('add'),el('subtract'),reset]) {
+  button.addEventListener('pointerdown', event => {
+    if (!event.isPrimary) return;
+    const hit = document.elementFromPoint(event.clientX,event.clientY);
+    const outside = !hit || !button.contains(hit);
+    button.classList.toggle('miss',outside);
+    if (outside) event.stopImmediatePropagation();
+  });
+  button.addEventListener('click', event => {
+    if (event.detail && button.classList.contains('miss')) event.stopImmediatePropagation();
+  });
+}
+el('add').onclick = () => change(count+1,1);
+el('subtract').onclick = () => change(count-1,-1);
+el('undo').onclick = () => { if (undoCount !== null) change(undoCount); };
+
+function stopHold() {
+  if (!hold) return;
+  clearTimeout(hold.timer);
+  hold = null;
+  reset.classList.remove('holding');
+}
+function startHold(pointer) {
+  if (!count || hold) return;
+  reset.classList.add('holding');
+  hold = {pointer, timer:setTimeout(() => {
+    const original = count;
+    change(0);
+    undoCount = original;
+    el('undo').hidden = false;
+    undoTimer = setTimeout(forgetUndo,6000);
+  },1000)};
+}
+reset.onpointerdown = e => {
+  if (!e.isPrimary || e.button !== 0 || hold || !count) return;
+  reset.setPointerCapture(e.pointerId);
+  startHold(e.pointerId);
+};
+reset.onpointermove = e => {
+  if (hold?.pointer !== e.pointerId) return;
+  const r = reset.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) stopHold();
+};
+reset.onpointerup = reset.onpointercancel = reset.onlostpointercapture = e => {
+  if (hold?.pointer === e.pointerId) stopHold();
+};
+reset.oncontextmenu = e => e.preventDefault();
+reset.onblur = stopHold;
+window.addEventListener('blur',stopHold);
+document.addEventListener('visibilitychange',stopHold);
+reset.onkeydown = e => {
+  if (e.key === ' ' || e.key === 'Enter') {
+    e.preventDefault();
+    if (!e.repeat) startHold(e.key);
+  }
+};
+reset.onkeyup = e => { if (hold?.pointer === e.key) stopHold(); };
+
+display.onclick = () => {
+  stopHold();
+  number.value = count;
+  number.removeAttribute('aria-invalid');
+  editor.showModal();
+  number.select();
+};
+el('cancel').onclick = () => editor.close();
+number.oninput = () => number.removeAttribute('aria-invalid');
+el('editForm').onsubmit = e => {
+  e.preventDefault();
+  const raw = number.value.trim().normalize('NFKC').replace(/[٠-٩۰-۹०-९০-৯๐-๙]/g, digit => {
+    const code = digit.charCodeAt(0);
+    return code >= 0x966 && code <= 0x96f ? code - 0x966 :
+           code >= 0x9e6 && code <= 0x9ef ? code - 0x9e6 : code & 15;
+  });
+  if (!/^\d+$/.test(raw) || Number(raw) > limit) {
+    number.setAttribute('aria-invalid','true');
+    number.focus();
+    return;
+  }
+  editor.close();
+  change(Number(raw));
+};
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey ||
+      editor.open || dialog.open || e.target === language) return;
+  if (e.key === 'Enter' && e.repeat && e.target.matches('#add,#subtract')) e.preventDefault();
+  if (e.key === ' ' && (!e.target.matches('button:focus-visible') || e.target === el('add'))) {
+    e.preventDefault();
+    if (!e.repeat) change(count+1,1);
+  }
+});
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'webCounter-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
