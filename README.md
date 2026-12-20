@@ -1,6 +1,6 @@
 # Tally counter (counter)
 
-[Open the counter](https://peterkuo.github.io/counter/) · [All apps](https://peterkuo.github.io/apps/)
+[Open the counter](https://peterkuo.github.io/counter/) · [All apps](https://peterkuo.github.io/webApps/)
 
 A handheld tally counter for iPhone, iPad, Android phones, Android tablets and desktop browsers. Use one thumb in portrait or keep the number wheels on the left and the wide orange press plate on the right in landscape.
 
