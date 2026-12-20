@@ -187,6 +187,16 @@ dialog a { display:block; color:#305752; text-align:center }
 footer { border-top:1px solid var(--line); margin-top:20px; padding-top:14px; font-size:14px }
 pre { white-space:pre-wrap }
 #editor { width:min(90vw,360px) }
+#editor.above-keyboard {
+  --edge: max(6px,env(safe-area-inset-top,0px));
+  top:calc(var(--visible-top) + var(--edge));
+  bottom:calc(100% - var(--visible-top) - var(--visible-height) + 6px);
+  max-height:calc(var(--visible-height) - var(--edge) - 6px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+#editor.above-keyboard { padding-block:10px }
+#editor.above-keyboard #number { margin-top:5px }
 #number { width:100%; font-size:36px; font-variant-numeric:tabular-nums; text-align:center; border:1px solid var(--line); border-radius:12px; padding:6px; margin-top:15px }
 #range { text-align:center; font-size:14px }
 #number[aria-invalid=true] { border:2px solid #b03819 }
