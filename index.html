@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="webCounter — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="counter — a simple offline tally counter for phones, tablets and desktops.">
   <title>Counter</title>
   <meta name="apple-mobile-web-app-title" content="Counter">
   <meta name="application-name" content="Counter">
@@ -49,7 +49,7 @@
     <header>
       <div class="brand">
         <svg viewBox="0 0 32 28" aria-hidden="true"><path d="M5 4v20M12 4v20M19 4v20M26 4v20"/><path stroke="#d75b21" d="M2 21 29 7"/></svg>
-        webCounter
+        counter
       </div>
       <span class="version-line" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></span>
       <button id="sound" aria-pressed="false">
@@ -91,8 +91,11 @@
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
-    <p data-text="usage"></p>
-    <p data-text="tips"></p>
+    <button id="share" type="button" data-text="share">Share this app</button>
+    <span id="shareStatus" role="status"></span>
+    <p data-rich="helpCount"></p>
+    <p data-rich="helpEdit"></p>
+    <p data-rich="helpDevice"></p>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>

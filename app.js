@@ -7,6 +7,20 @@ el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
 
+function renderRich(node, text) {
+  node.replaceChildren();
+  for (const [i, part] of text.split('**').entries()) {
+    if (!part) continue;
+    if (i % 2 === 1) {
+      const strong = document.createElement('strong');
+      strong.textContent = part;
+      node.append(strong);
+    } else {
+      node.append(document.createTextNode(part));
+    }
+  }
+}
+
 function translate() {
   const code = updateLanguage();
   const t = messages[code];
@@ -15,6 +29,7 @@ function translate() {
   for (const id of ['language','help','close','sound','reset']) el(id).setAttribute('aria-label',t[id]);
   el('moreApps')?.setAttribute('aria-label',t.moreAppsLabel);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const node of document.querySelectorAll('[data-rich]')) renderRich(node, t[node.dataset.rich]);
   paint();
 }
 language.onchange = () => {
@@ -32,6 +47,50 @@ language.onchange = () => {
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 el('help').onclick = () => { stopHold(); dialog.showModal(); };
+const shareStatus = el('shareStatus');
+let shareTimer;
+function showShareStatus(key) {
+  clearTimeout(shareTimer);
+  shareStatus.dataset.text = key;
+  shareStatus.textContent = messages[document.documentElement.lang][key];
+  shareTimer = setTimeout(() => {
+    delete shareStatus.dataset.text;
+    shareStatus.textContent = '';
+  }, 3500);
+}
+el('share').onclick = async () => {
+  const shareUrl = location.protocol === 'file:'
+    ? 'https://peterkuo.github.io/counter/'
+    : location.origin + location.pathname;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: document.title, url: shareUrl });
+      return;
+    }
+  } catch (error) {
+    if (error?.name === 'AbortError') return;
+  }
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(shareUrl);
+      showShareStatus('shareCopied');
+      return;
+    }
+  } catch {}
+  try {
+    const box = document.createElement('textarea');
+    box.value = shareUrl;
+    box.setAttribute('readonly', '');
+    box.style.cssText = 'position:fixed;opacity:0';
+    dialog.append(box);
+    box.select();
+    const ok = document.execCommand('copy');
+    box.remove();
+    showShareStatus(ok ? 'shareCopied' : 'shareFailed');
+  } catch {
+    showShareStatus('shareFailed');
+  }
+};
 
 const limit = 999999;
 const display = el('display');

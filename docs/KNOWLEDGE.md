@@ -5,8 +5,7 @@
 
 ## ⚠️ 待裁決衝突／待確認是否過時
 
-- 機身品牌字樣與文件不一致：`AGENTS.md`（經 `8f7bb08` 改名後）寫「保留機身的 counter」，但 `index.html` 機身 `.brand` 與 `meta description` 仍顯示 `webCounter`（`localStorage` 鍵也刻意保留 `webCounter.*`）。待確認機身文字是否保留 `webCounter` 或改為 `counter`。
-- 待討論規範補齊：R053（分享按鈕歸類建議：純個人即時工具放「？」頂端）、R037（清單入口 `from=webApps` 與 SW 配合）、R034（「？」使用說明分段與重點粗體需審 18 語系）。
+（目前無）
 
 ## 🏛️ 第一層：憲法原則（不可動底線）
 
@@ -27,6 +26,7 @@
 - `2026-12-20`｜18 語系動態主畫面名稱｜英文採 `Counter`，其餘沿用 `tools/directory-names.json`；`language.js` 在頁首優先決定語言與 manifest，由 `tools/offline.mjs` 一併產出 `home-names.js` 與 17 份語系 manifest。
 - `2026-12-20`｜歷史版本按需載入與快取補檔（v005–v006）｜`history/index.json` 與封存檔不進 SW 預快取；封存檔透過 CSP `default-src 'none'` 與 `archive:webCounter:<ver>:` 隔離儲存。
 - `2026-12-25`｜R042 署名與公開清單連結（v011）｜頂部 `.version-line` 獨立包住 `#version` 與 `.byline`（`by TaiOne`），允許選取複製；`#moreApps` 置於 `<footer>` 底部（離線版保留），`verify.mjs` 與 `history.mjs` 採精準單連結白名單。
+- `2026-12-25`｜品牌字樣一致化與 R037／R053／R034 補齊（v012）｜機身 `.brand` 改為 `counter`（保留 `webCounter.*` 儲存鍵）；`sw.js`／`site.js` 接入 `from=webApps` 覆寫安裝模式並清理內部參數；R053 歸類純個人即時工具放「？」頂端 `#share`；R034 以安全 `renderRich()` 渲染 3 段粗體說明。
 
 ### 踩坑與解法（防重踩）
 - `2026-12-20`｜Edge 觸控重導向導致鍵外誤觸｜瀏覽器會將鍵外 8px 觸碰指派給最近按鈕且合成 click 座標偏移 → `app.js` 在 `#add`/`#subtract`/`#reset` 的 `pointerdown` 以 `elementFromPoint(e.clientX, e.clientY)` 核對並標記 `.miss`，保留鍵盤與輔助點擊。
@@ -35,6 +35,7 @@
 - `2026-12-25`｜R042 與 `offline.html`／歷史封存安全檢查衝突｜加入 `#moreApps` 外部清單連結會被 `/(?:href|src)\s*=/` 誤擋 → 在 `tools/history.mjs` 與 `tools/verify.mjs` 只精準剔除單一 `https://peterkuo.github.io/webApps/` 連結後再執行嚴格禁用檢查。
 - `2026-12-25`｜`main` 的 `user-select: none` 會鎖住版號與署名選取｜R042 要求可選取複製 → 對 `.version-line` 顯式覆寫 `user-select: text`、`cursor: text`，並保留高頻按鍵防選取。
 - `2026-12-25`｜合成 `keydown` 事件目標為 `document` 時 `e.target.matches` 噴 TypeError → `app.js` 改用 `e.target?.matches?.(...)`。
+- `2026-12-25`｜Modal `<dialog>` 內複製備援需將暫存 `<textarea>` 掛在 `dialog` 內而非 `document.body` → `showModal()` 會使 `body` 成為 inert 導致 `select()` 失效。
 
 ## 📥 第三層：近期討論收件區（待壓縮）
 

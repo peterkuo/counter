@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="webCounter — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="counter — a simple offline tally counter for phones, tablets and desktops.">
   <title>Counter</title>
   <meta name="apple-mobile-web-app-title" content="Counter">
   <meta name="application-name" content="Counter">
@@ -196,6 +196,8 @@ dialog p { margin:.5em 0 1em }
 dialog button,dialog a { border-radius:12px; min-height:44px; padding:9px 14px; font-weight:600; background:#e8e6de }
 dialog a { display:block; color:#305752; text-align:center }
 #close { font-size:24px; height:44px; line-height:1 }
+#share { width:100%; margin:12px 0 4px }
+#shareStatus:not(:empty) { display:block; margin:4px 0 8px; color:#305752; font-size:14px }
 #update { width:100%; margin-bottom:10px }
 #updateStatus:not(:empty) { display:block; margin:12px 0; color:#8b3918 }
 #offline small { display:block }
@@ -283,7 +285,7 @@ main { position:relative }
     <header>
       <div class="brand">
         <svg viewBox="0 0 32 28" aria-hidden="true"><path d="M5 4v20M12 4v20M19 4v20M26 4v20"/><path stroke="#d75b21" d="M2 21 29 7"/></svg>
-        webCounter
+        counter
       </div>
       <span class="version-line" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></span>
       <button id="sound" aria-pressed="false">
@@ -325,8 +327,11 @@ main { position:relative }
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
-    <p data-text="usage"></p>
-    <p data-text="tips"></p>
+    <button id="share" type="button" data-text="share">Share this app</button>
+    <span id="shareStatus" role="status"></span>
+    <p data-rich="helpCount"></p>
+    <p data-rich="helpEdit"></p>
+    <p data-rich="helpDevice"></p>
     <p data-text="fixedVersion"></p>
     <footer>
       <p data-text="author"></p>
@@ -1170,6 +1175,153 @@ for (const [code, labels] of Object.entries({
   "vi": { "moreApps": "Xem ứng dụng khác của TaiOne ↗", "moreAppsLabel": "Xem ứng dụng khác của TaiOne (mở trong tab mới)" },
   "th": { "moreApps": "ดูแอปอื่นของ TaiOne ↗", "moreAppsLabel": "ดูแอปอื่นของ TaiOne (เปิดในแท็บใหม่)" }
 })) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": {
+    "share": "Share this app",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Could not copy link.",
+    "helpCount": "Press **+** or **−** once per item. With focus on the page, press **Space** to add one.",
+    "helpEdit": "**Tap the digits** to set a value (0–999999). **Hold ↺ for one second** to reset, and tap **Undo** within six seconds before counting again.",
+    "helpDevice": "Counts stay **saved in this browser**. Sound starts off—tap the **speaker** for clicks, and check device volume or mute if silent."
+  },
+  "zh-TW": {
+    "share": "分享這個應用程式",
+    "shareCopied": "已複製連結。",
+    "shareFailed": "無法複製連結。",
+    "helpCount": "每按一下 **＋** 或 **−** 加減 1；焦點在頁面時，按 **空白鍵** 可加 1。",
+    "helpEdit": "**點數字**可直接設定起始值（0–999999）。**長按 ↺ 一秒**歸零，放開或滑開可取消；未繼續計數前，六秒內可點 **復原**。",
+    "helpDevice": "數字會自動**保存在這個瀏覽器**。按鍵聲預設關閉，點 **喇叭圖示** 開關；若聽不到，請檢查音量與靜音設定。"
+  },
+  "zh-CN": {
+    "share": "分享这个应用",
+    "shareCopied": "已复制链接。",
+    "shareFailed": "无法复制链接。",
+    "helpCount": "每按一下 **＋** 或 **−** 加减 1；页面获得焦点时，按 **空格键** 可加 1。",
+    "helpEdit": "**点击数字**可直接设置数值（0–999999）。**长按 ↺ 一秒**归零，提前松开可取消；未继续计数前，六秒内可点 **撤销**。",
+    "helpDevice": "数字会自动**保存在此浏览器**。按键音默认关闭，点 **扬声器图标** 开关；若听不到，请检查音量和静音设置。"
+  },
+  "ja": {
+    "share": "このアプリを共有",
+    "shareCopied": "リンクをコピーしました。",
+    "shareFailed": "リンクをコピーできませんでした。",
+    "helpCount": "**＋** または **−** を1回押すごとに1増減します。ページにフォーカスがある時は **スペース** で1増えます。",
+    "helpEdit": "**数字をタップ**して値を設定できます（0–999999）。**↺ を1秒長押し**でリセットし、再開前の6秒以内なら **元に戻す** が使えます。",
+    "helpDevice": "数値は**このブラウザに保存**されます。音は初期状態でオフです。**スピーカー**で切り替え、鳴らない時は音量と消音をご確認ください。"
+  },
+  "ko": {
+    "share": "이 앱 공유하기",
+    "shareCopied": "링크를 복사했습니다.",
+    "shareFailed": "링크를 복사하지 못했습니다.",
+    "helpCount": "**+** 또는 **−**를 누를 때마다 1씩 바뀝니다. 페이지에 초점이 있을 때 **스페이스바**로 1을 더합니다.",
+    "helpEdit": "**숫자를 눌러** 값을 설정합니다(0–999999). **↺를 1초 길게 눌러** 초기화하고, 다시 세기 전 6초 안에 **실행 취소**할 수 있습니다.",
+    "helpDevice": "숫자는 **이 브라우저에 저장**됩니다. 소리는 기본적으로 꺼져 있으며 **스피커**로 켜고 끕니다. 소리가 안 나면 음량과 무음을 확인하세요."
+  },
+  "es": {
+    "share": "Compartir esta app",
+    "shareCopied": "Enlace copiado.",
+    "shareFailed": "No se pudo copiar el enlace.",
+    "helpCount": "Pulsa **+** o **−** una vez por elemento. Con el foco en la página, pulsa **Espacio** para sumar uno.",
+    "helpEdit": "**Toca los dígitos** para fijar un valor (0–999999). **Mantén ↺ un segundo** para reiniciar y toca **Deshacer** en seis segundos antes de seguir.",
+    "helpDevice": "El valor se guarda **en este navegador**. El sonido empieza apagado; toca el **altavoz** para activarlo y revisa el volumen si no suena."
+  },
+  "pt": {
+    "share": "Compartilhar este app",
+    "shareCopied": "Link copiado.",
+    "shareFailed": "Não foi possível copiar o link.",
+    "helpCount": "Pressione **+** ou **−** uma vez por item. Com o foco na página, aperte **Espaço** para somar um.",
+    "helpEdit": "**Toque nos dígitos** para definir um valor (0–999999). **Segure ↺ por um segundo** para zerar e toque em **Desfazer** em seis segundos antes de continuar.",
+    "helpDevice": "A contagem fica **salva neste navegador**. O som começa desligado; toque no **alto-falante** e verifique o volume se não ouvir cliques."
+  },
+  "fr": {
+    "share": "Partager cette appli",
+    "shareCopied": "Lien copié.",
+    "shareFailed": "Impossible de copier le lien.",
+    "helpCount": "Appuyez sur **+** ou **−** pour chaque unité. Quand la page a le focus, **Espace** ajoute un.",
+    "helpEdit": "**Touchez les chiffres** pour saisir une valeur (0–999999). **Maintenez ↺ une seconde** pour réinitialiser, puis **Annuler** sous six secondes avant de recompter.",
+    "helpDevice": "Le total reste **enregistré dans ce navigateur**. Le son est coupé par défaut : touchez le **haut-parleur** et vérifiez le volume au besoin."
+  },
+  "de": {
+    "share": "Diese App teilen",
+    "shareCopied": "Link kopiert.",
+    "shareFailed": "Link konnte nicht kopiert werden.",
+    "helpCount": "Tippe einmal auf **+** oder **−** pro Stück. Bei Seitenfokus zählt die **Leertaste** eins hoch.",
+    "helpEdit": "**Tippe auf die Ziffern**, um einen Wert einzugeben (0–999999). **Halte ↺ eine Sekunde** zum Zurücksetzen; vor dem Weiterzählen sechs Sekunden lang **Rückgängig**.",
+    "helpDevice": "Der Stand bleibt **in diesem Browser gespeichert**. Ton ist anfangs aus: Tippe auf den **Lautsprecher** und prüfe bei Bedarf Lautstärke und Stummschaltung."
+  },
+  "it": {
+    "share": "Condividi questa app",
+    "shareCopied": "Link copiato.",
+    "shareFailed": "Impossibile copiare il link.",
+    "helpCount": "Premi **+** o **−** una volta per elemento. Con la pagina attiva, premi **Spazio** per aggiungere uno.",
+    "helpEdit": "**Tocca le cifre** per impostare un valore (0–999999). **Tieni premuto ↺ per un secondo** per azzerare e tocca **Annulla** entro sei secondi prima di riprendere.",
+    "helpDevice": "Il conteggio resta **salvato in questo browser**. L’audio parte spento: tocca l’**altoparlante** e controlla volume e silenzioso se non senti il clic."
+  },
+  "ru": {
+    "share": "Поделиться приложением",
+    "shareCopied": "Ссылка скопирована.",
+    "shareFailed": "Не удалось скопировать ссылку.",
+    "helpCount": "Нажимайте **+** или **−** по разу на единицу. Когда фокус на странице, **Пробел** добавляет единицу.",
+    "helpEdit": "**Нажмите на цифры**, чтобы задать значение (0–999999). **Удерживайте ↺ одну секунду** для сброса; в течение шести секунд доступна кнопка **Отменить**.",
+    "helpDevice": "Число **сохраняется в этом браузере**. Звук выключен по умолчанию — нажмите на **динамик** и проверьте громкость устройства."
+  },
+  "tr": {
+    "share": "Bu uygulamayı paylaş",
+    "shareCopied": "Bağlantı kopyalandı.",
+    "shareFailed": "Bağlantı kopyalanamadı.",
+    "helpCount": "Her öğe için **+** veya **−** tuşuna bir kez basın. Odak sayfadayken **Boşluk** bir ekler.",
+    "helpEdit": "Değer girmek için **rakamlara dokunun** (0–999999). Sıfırlamak için **↺ tuşunu bir saniye basılı tutun**; tekrar saymadan önce altı saniye içinde **Geri al** çalışır.",
+    "helpDevice": "Sayı **bu tarayıcıda saklanır**. Ses başta kapalıdır; tıklama sesi için **hoparlöre** dokunun ve gerekirse ses ayarlarını kontrol edin."
+  },
+  "ar": {
+    "share": "مشاركة هذا التطبيق",
+    "shareCopied": "تم نسخ الرابط.",
+    "shareFailed": "تعذر نسخ الرابط.",
+    "helpCount": "اضغط **+** أو **−** مرة لكل عنصر. عند التركيز على الصفحة، يضيف مفتاح **المسافة** واحداً.",
+    "helpEdit": "**اضغط على الأرقام** لتعيين قيمة (0–999999). **اضغط مطولاً على ↺ لثانية واحدة** لإعادة التصفير، ويمكنك **التراجع** خلال ست ثوانٍ قبل المتابعة.",
+    "helpDevice": "يُحفظ العدد **في هذا المتصفح**. الصوت متوقف افتراضياً؛ اضغط **مكبر الصوت** لتشغيله وتأكد من مستوى الصوت وكتمه."
+  },
+  "hi": {
+    "share": "इस ऐप को शेयर करें",
+    "shareCopied": "लिंक कॉपी हो गया।",
+    "shareFailed": "लिंक कॉपी नहीं हो सका।",
+    "helpCount": "हर गिनती के लिए **+** या **−** दबाएँ। पेज पर फ़ोकस होने पर **स्पेस बार** से एक जुड़ता है।",
+    "helpEdit": "मान बदलने के लिए **अंकों पर टैप करें** (0–999999)। रीसेट के लिए **↺ को एक सेकंड दबाए रखें**, और आगे गिनने से पहले छह सेकंड में **पूर्ववत** करें।",
+    "helpDevice": "गिनती **इसी ब्राउज़र में सेव** रहती है। आवाज़ शुरुआत में बंद रहती है—**स्पीकर** दबाकर चालू करें और ज़रूरत हो तो वॉल्यूम जाँचें।"
+  },
+  "bn": {
+    "share": "এই অ্যাপটি শেয়ার করুন",
+    "shareCopied": "লিংক কপি হয়েছে।",
+    "shareFailed": "লিংক কপি করা যায়নি।",
+    "helpCount": "প্রতিবার গুনতে **+** বা **−** চাপুন। পৃষ্ঠায় ফোকাস থাকলে **স্পেস** চাপলে এক যোগ হয়।",
+    "helpEdit": "মান ঠিক করতে **সংখ্যায় ট্যাপ করুন** (0–999999)। রিসেট করতে **↺ এক সেকেন্ড চেপে ধরুন**, এবং আবার গোনার আগে ছয় সেকেন্ডের মধ্যে **পূর্বাবস্থায়** ফিরুন।",
+    "helpDevice": "সংখ্যা **এই ব্রাউজারে সংরক্ষিত** থাকে। শব্দ শুরুতে বন্ধ থাকে—**স্পিকার** ট্যাপ করে চালু করুন এবং না শুনলে ভলিউম দেখুন।"
+  },
+  "id": {
+    "share": "Bagikan aplikasi ini",
+    "shareCopied": "Tautan disalin.",
+    "shareFailed": "Gagal menyalin tautan.",
+    "helpCount": "Tekan **+** atau **−** sekali per hitungan. Saat halaman aktif, tekan **Spasi** untuk menambah satu.",
+    "helpEdit": "**Ketuk angka** untuk mengatur nilai (0–999999). **Tahan ↺ satu detik** untuk mereset, lalu ketuk **Urungkan** dalam enam detik sebelum menghitung lagi.",
+    "helpDevice": "Angka **tersimpan di peramban ini**. Suara awalnya mati—ketuk **speaker** untuk mengaktifkan, dan cek volume jika tak terdengar."
+  },
+  "vi": {
+    "share": "Chia sẻ ứng dụng này",
+    "shareCopied": "Đã sao chép liên kết.",
+    "shareFailed": "Không thể sao chép liên kết.",
+    "helpCount": "Nhấn **+** hoặc **−** một lần cho mỗi lượt. Khi trang đang chọn, nhấn **Phím cách** để cộng một.",
+    "helpEdit": "**Chạm vào chữ số** để đặt giá trị (0–999999). **Giữ ↺ một giây** để đặt lại và chạm **Hoàn tác** trong sáu giây trước khi đếm tiếp.",
+    "helpDevice": "Số được **lưu trong trình duyệt này**. Âm thanh mặc định tắt—chạm **biểu tượng loa** để bật và kiểm tra âm lượng nếu không nghe thấy."
+  },
+  "th": {
+    "share": "แชร์แอปนี้",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareFailed": "ไม่สามารถคัดลอกลิงก์ได้",
+    "helpCount": "กด **+** หรือ **−** หนึ่งครั้งต่อรายการ เมื่อโฟกัสอยู่ที่หน้าเว็บ กด **แป้นเว้นวรรค** เพื่อเพิ่มหนึ่ง",
+    "helpEdit": "**แตะตัวเลข**เพื่อกำหนดค่า (0–999999) **กดค้างที่ ↺ หนึ่งวินาที**เพื่อรีเซ็ต และแตะ **เลิกทำ** ภายในหกวินาทีก่อนนับต่อ",
+    "helpDevice": "จำนวนจะ**บันทึกไว้ในเบราว์เซอร์นี้** เสียงปิดไว้เป็นค่าเริ่มต้น—แตะ**ลำโพง**เพื่อเปิด และตรวจระดับเสียงหากไม่ได้ยิน"
+  }
+})) Object.assign(messages[code],labels);
 </script>
 <script>
 // Generated from the directory labels and the English manifest.
@@ -1222,7 +1374,7 @@ function updateLanguage() {
 updateLanguage();
 </script>
 <script>
-const RELEASE = 'v011';
+const RELEASE = 'v012';
 </script>
 <script>
 'use strict';
@@ -1234,6 +1386,20 @@ el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
 
+function renderRich(node, text) {
+  node.replaceChildren();
+  for (const [i, part] of text.split('**').entries()) {
+    if (!part) continue;
+    if (i % 2 === 1) {
+      const strong = document.createElement('strong');
+      strong.textContent = part;
+      node.append(strong);
+    } else {
+      node.append(document.createTextNode(part));
+    }
+  }
+}
+
 function translate() {
   const code = updateLanguage();
   const t = messages[code];
@@ -1242,6 +1408,7 @@ function translate() {
   for (const id of ['language','help','close','sound','reset']) el(id).setAttribute('aria-label',t[id]);
   el('moreApps')?.setAttribute('aria-label',t.moreAppsLabel);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const node of document.querySelectorAll('[data-rich]')) renderRich(node, t[node.dataset.rich]);
   paint();
 }
 language.onchange = () => {
@@ -1259,6 +1426,50 @@ language.onchange = () => {
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 el('help').onclick = () => { stopHold(); dialog.showModal(); };
+const shareStatus = el('shareStatus');
+let shareTimer;
+function showShareStatus(key) {
+  clearTimeout(shareTimer);
+  shareStatus.dataset.text = key;
+  shareStatus.textContent = messages[document.documentElement.lang][key];
+  shareTimer = setTimeout(() => {
+    delete shareStatus.dataset.text;
+    shareStatus.textContent = '';
+  }, 3500);
+}
+el('share').onclick = async () => {
+  const shareUrl = location.protocol === 'file:'
+    ? 'https://peterkuo.github.io/counter/'
+    : location.origin + location.pathname;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: document.title, url: shareUrl });
+      return;
+    }
+  } catch (error) {
+    if (error?.name === 'AbortError') return;
+  }
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(shareUrl);
+      showShareStatus('shareCopied');
+      return;
+    }
+  } catch {}
+  try {
+    const box = document.createElement('textarea');
+    box.value = shareUrl;
+    box.setAttribute('readonly', '');
+    box.style.cssText = 'position:fixed;opacity:0';
+    dialog.append(box);
+    box.select();
+    const ok = document.execCommand('copy');
+    box.remove();
+    showShareStatus(ok ? 'shareCopied' : 'shareFailed');
+  } catch {
+    showShareStatus('shareFailed');
+  }
+};
 
 const limit = 999999;
 const display = el('display');

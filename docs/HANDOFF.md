@@ -1,5 +1,22 @@
 # counter 接手紀錄
 
+## v012 專家定案補齊：品牌字樣、R037、R053 與 R034（2026-12-25）
+
+- **目前做到哪**：依使用者授權（「依你判斷。開工，git gh，收尾」）完成 `v012` 實作、離線建置、單元測試（21/21 PASS）與無頭 Edge 雙模式（HTTP + `offline.html`）驗收，準備提交並透過 `publish-app.mjs counter --publish` 發布至 `peterkuo/counter`（`main`）並同步公開目錄 `webApps` 與本機清單。
+- **本版變更（v012）**：
+  - **機身品牌一致化**：`index.html` `.brand` 與 `meta description` 由 `webCounter` 改為 `counter`，保留既有 `webCounter.*` `localStorage` 鍵與 `archive:webCounter:` 歷史隔離前綴，不影響既有計數資料。
+  - **R037 清單入口（`from=webApps`）**：`sw.js` 與 `site.js` 辨識 `from=webApps`（含相容 `__launch=browser`），強制走 `browser` 快取與自動更新說明、不改寫個別安裝版 `manual` 快取，處理後自動移除內部參數並保留 `?lang=`。
+  - **R053 分享按鈕（純個人即時工具歸類）**：於「？」說明頁頂端新增 `#share`（與 `#shareStatus`），主頁零新增按鈕守住 80/20 與單手壓板防誤觸；優先呼叫 `navigator.share`，降級至 `navigator.clipboard.writeText` 與 modal 內 `<textarea>` 複製備援，支援 18 語系與離線單檔。
+  - **R034 使用說明分段加粗**：將「？」說明拆分為 3 段主題段落（`helpCount`、`helpEdit`、`helpDevice`），`app.js` 以無 `innerHTML` 的安全 `renderRich()` 轉譯 `**重點**` 為 `<strong>`，涵蓋全部 18 語系。
+  - **測試擴充**：`tools/verify.mjs` 新增 R053/R034 與 R037 自動化單元測試（共 21 項全過）。
+- **怎麼測試**：
+  - `node tools/offline.mjs`、`node --test tools/verify.mjs`（21/21 PASS）。
+  - `node tools/preview.mjs` 預覽；若有 Playwright 可跑 `node tools/counter-check.mjs http://127.0.0.1:4173/`。
+- **已知限制與實機待測**：
+  - 本機未安裝 Playwright，未重跑 `tools/counter-check.mjs`。
+  - 實機待測：iPhone／iPad Safari、Android Chrome（瀏覽器與主畫面直橫向、頂端安全區清晰度、螢幕鍵盤、握持、音效震動、R042 選字複製、R053 原生分享表單、R037 從主畫面公開清單開啟）、Mac 實體 `⌘S` 與非母語譯文校稿。
+- **下一步**：目前無待討論的設計取捨；後續僅待實機抽測與共通規範提案（R057 `#2729`、R058 `#2730`）結案追蹤。
+
 ## v011 規範檢查與 R042 補齊（2026-12-25）
 
 - **目前做到哪**：已完成 R042 補齊、鍵盤防護修正、`docs/KNOWLEDGE.md` 建立與 `offline.html` 重建（`v011`），準備透過 `publish-app.mjs counter --publish` 推送至 `peterkuo/counter`（`main`）並同步公開目錄 `webApps` 與本機測試清單。

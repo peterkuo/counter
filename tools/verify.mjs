@@ -16,7 +16,7 @@ test('18 languages, complete labels and primary language fallback', () => {
   for (const [lang, t] of Object.entries(messages)) {
     assert.equal(detectLanguage([lang]),lang);
     for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    for (const [,field] of read('index.html').matchAll(/data-(?:text|rich)="([^"]+)"/g)) assert.ok(t[field],field);
   }
   assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
   assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
@@ -49,6 +49,66 @@ test('R042 plain-text author byline and localized Help directory link', () => {
     assert.ok(t.moreApps?.includes('TaiOne') && t.moreApps.includes('↗'), lang+' moreApps');
     assert.ok(t.moreAppsLabel?.includes('TaiOne'), lang+' moreAppsLabel');
   }
+});
+
+test('R053 share button at top of Help and R034 bold thematic paragraphs', () => {
+  const page = read('index.html');
+  const file = read('offline.html');
+  for (const doc of [page, file]) {
+    assert.match(doc, /<div class="brand">[\s\S]*?\bcounter\b[\s\S]*?<\/div>/);
+    assert.match(doc, /<dialog aria-labelledby="guide">[\s\S]*?<\/form>\s*<button id="share" type="button" data-text="share">/);
+    assert.match(doc, /data-rich="helpCount"[\s\S]*?data-rich="helpEdit"[\s\S]*?data-rich="helpDevice"/);
+  }
+  for (const [lang, t] of Object.entries(messages)) {
+    for (const key of ['share','shareCopied','shareFailed']) assert.ok(t[key]?.trim(), lang+' '+key);
+    for (const key of ['helpCount','helpEdit','helpDevice']) {
+      assert.match(t[key], /\*\*[^*]+\*\*/, lang+' '+key+' bold');
+      assert.equal((t[key].match(/\*\*/g) || []).length % 2, 0, lang+' '+key+' balanced');
+    }
+  }
+});
+
+test('R037 from=webApps list entry uses browser cache and strips internal params', async () => {
+  const scope='https://example.org/counter/';
+  const events={}, state={manual:1,browser:1};
+  let online=2, checks=0;
+  const version = n => new Response("const RELEASE = 'v00" + n + "';");
+  const mode = key => key.split(':').at(-1);
+  const caches = {
+    open: async key=>({
+      match:async()=>version(state[mode(key)]),
+      addAll:async()=>{state[mode(key)]=online;}
+    }),
+    match:async(file,{cacheName})=>new Response('<head></head><script src="./app.js"></script>'+state[mode(cacheName)])
+  };
+  const self={registration:{scope},addEventListener(k,fn){events[k]=fn;}};
+  runInNewContext(read('sw.js'),{self,caches,Request:class {}, Response,URL,setTimeout,clearTimeout,
+    fetch:async()=>{checks++;return version(online);}});
+  let result;
+  events.fetch({request:{url:scope+'?from=webApps&lang=ja',mode:'navigate',method:'GET'},respondWith(p){result=p;}});
+  const html = await (await result).text();
+  assert.match(html, /window\.__fromWebApps=true/);
+  assert.match(html, /__assets=browser.*2$/);
+  assert.equal(checks, 1);
+  assert.deepEqual(state, {manual:1, browser:2});
+
+  const hint = {dataset:{text:'browserUpdates'}};
+  const elements = {update:{hidden:false}, updateStatus:{dataset:{}}, language:{addEventListener(){}}, undo:{hidden:true}};
+  const replaced = [];
+  const active = {postMessage(msg){ replaced.push('msg:'+msg); }};
+  runInNewContext(read('site.js'), {
+    window:{__fromWebApps:false},
+    document:{documentElement:{lang:'en'}, visibilityState:'visible', getElementById:id=>elements[id], querySelector:q=>q==='[data-text="browserUpdates"]'?hint:{open:false}},
+    navigator:{standalone:true, serviceWorker:{controller:null, register:async()=>({}), ready:Promise.resolve({active})}},
+    history:{state:null, replaceState(_,__,u){ replaced.push(u); }},
+    messages, RELEASE:'v012', count:0, homeNames:{ja:'カウンター'}, URL, URLSearchParams,
+    location:{protocol:'https:', href:'https://example.org/counter/?from=webApps&__launch=browser&lang=ja', search:'?from=webApps&__launch=browser&lang=ja'}
+  });
+  await new Promise(r => setImmediate(r));
+  assert.equal(elements.update.hidden, true);
+  assert.equal(hint.dataset.text, 'browserUpdates');
+  assert.ok(replaced.includes('https://example.org/counter/?lang=ja'));
+  assert.ok(replaced.includes('msg:prime-browser'));
 });
 
 test('keyboard shortcuts trigger the download link', () => {
