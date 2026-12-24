@@ -1,4 +1,26 @@
-# webCounter 接手紀錄
+# counter 接手紀錄
+
+## v011 規範檢查與 R042 補齊（2026-12-25）
+
+- **目前做到哪**：已完成 R042 補齊、鍵盤防護修正、`docs/KNOWLEDGE.md` 建立與 `offline.html` 重建（`v011`），準備透過 `publish-app.mjs counter --publish` 推送至 `peterkuo/counter`（`main`）並同步公開目錄 `webApps` 與本機測試清單。
+- **已自動修補**：
+  - 補齊 R042：頂部 `.version-line` 獨立包住 `#version`（`v011`）與 `.byline`（`by TaiOne`，`dir="ltr"`、覆寫 `user-select: text` 可選取複製、不可點擊、Tab 跳過）；「？」說明 `<footer>` 底部新增 `#moreApps` 外部連結（`https://peterkuo.github.io/webApps/`、`target="_blank"`、`rel="noopener noreferrer"`、18 語系 `moreApps` 與 `moreAppsLabel` 含 `TaiOne` 與另開分頁無障礙說明，離線單檔保留）。
+  - `tools/history.mjs` 與 `tools/verify.mjs` 採精準單連結白名單放行 `#moreApps`，仍嚴格阻擋其餘 `href`/`src` 與追蹤／網路呼叫，並新增 R042 單元測試。
+  - `style.css` 調整 `.version-line` 與窄螢幕 `@media (max-width:350px)` 排版，避免 320px 溢位或換行，頂端淺底對比 `#5d5f57` 6.14:1、`#6c6d65` 4.96:1。
+  - `app.js` 鍵盤 `keydown` 防護改用 `e.target?.matches?.(...)` 避免合成事件拋出 `TypeError`。
+  - 新增 `docs/KNOWLEDGE.md`（41 行三層結構，僅收錄 `counter` 專屬憲法、決策與踩坑）。
+  - 已向共通規範登記兩項提案：**R057**（回條 `#2729`，零依賴無頭 Edge/Chrome CDP 發布前煙霧測試共用工具）、**R058**（回條 `#2730`，R042 驗收補入 `user-select: text` 與 320px 頂列防折行防碰撞檢查）。
+- **怎麼測試**：
+  - 離線建置與單元測試：`node tools/offline.mjs`、`node --test tools/verify.mjs`（19/19 PASS，含 `history.test.mjs` 與 R042 測試）。
+  - 本機預覽：`node tools/preview.mjs`（預設 `http://127.0.0.1:4173/`）；若有 Playwright 環境可跑 `node tools/counter-check.mjs http://127.0.0.1:4173/`；本次亦以無頭 Edge `159.0.4402.78` CDP 驗證 HTTP 預覽與 `file:// offline.html` 均 0 錯誤、5 尺寸（含 `1280×800`、`390×844`、`320×568`、`844×390`、`568×320`）× 18 語系 0 溢位。
+- **已知限制與實機待測**：
+  - 本機未安裝 Playwright，未重跑 `tools/counter-check.mjs`。
+  - 實機待測：iPhone／iPad Safari、Android Chrome（瀏覽器與主畫面直橫向、頂端安全區清晰度、螢幕鍵盤遮擋捲動、握持舒適度、音量／震動、R042 長按選字複製與另開分頁、雙快取交替更新）、Mac 實體 `⌘S` 及非母語譯文校稿。
+- **下一步（留待下次討論）**：
+  - **R053 分享按鈕配置**：建議歸類為「純個人即時工具」，將分享按鈕置於「？」說明頁頂端顯眼處（不增加主頁按鈕以守住 80/20 與單手壓板低誤觸）。
+  - **R037 清單入口 (`from=webApps`)**：`sw.js` 尚未接入 `from=webApps` 來源參數判斷與清理。
+  - **R034 使用說明分段與重點粗體**：「？」內 `usage` / `tips` 目前為兩段純文字，尚未逐語系分段加粗重點。
+  - **機身品牌字樣一致性**：`AGENTS.md`（經 `8f7bb08` 改名）寫「保留機身的 counter」，但 `index.html` 機身 `.brand` 與 `meta description` 仍顯示 `webCounter`（`localStorage` 鍵 `webCounter.*` 維持不變）。
 
 ## v008 更新說明（R030）
 

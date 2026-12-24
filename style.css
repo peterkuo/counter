@@ -31,7 +31,9 @@ header {
 }
 .brand { display:flex; align-items:center; gap:.42em; font-size:clamp(16px,4.7vw,23px); font-weight:700; letter-spacing:-.05em }
 .brand svg { width:1.46em; stroke-width:3.15 }
-#version { margin:3px auto 0 .7em; color:#73746c; font:clamp(12px,3.1vw,14px) ui-monospace,Consolas,monospace }
+.version-line { margin:3px auto 0 .7em; display:inline-flex; align-items:baseline; gap:.35em; white-space:nowrap; user-select:text; -webkit-user-select:text; -webkit-touch-callout:default; cursor:text; font:clamp(12px,3.1vw,14px) ui-monospace,Consolas,monospace }
+#version { color:#5d5f57; font:inherit }
+.byline { color:#6c6d65; font:inherit }
 header button,.globe { display:grid; place-items:center; width:clamp(44px,11vw,54px); height:46px; border-radius:14px; position:relative }
 header button svg,.globe svg { width:24px }
 .globe select { position:absolute; inset:0; width:100%; height:100%; opacity:0 }
@@ -164,10 +166,10 @@ aside { position:fixed; bottom:env(safe-area-inset-bottom,0px); color:#852f15; b
   main { --gutter:5.4vw }
 }
 @media (max-width:350px) {
-  :root { --gutter:14px }
-  .brand { font-size:15px }
-  #version { margin-left:4px; font-size:10px }
-  header button,.globe { width:42px }
+  :root { --gutter:10px }
+  .brand { font-size:13.5px; gap:.3em }
+  .version-line { margin-left:4px; font-size:9.5px; gap:.25em }
+  header button,.globe { width:40px }
 }
 dialog {
   background:#faf9f4; color:#323732; border:none; border-radius:24px; padding:24px; width:min(92vw,480px);
@@ -185,6 +187,7 @@ dialog a { display:block; color:#305752; text-align:center }
 #updateStatus:not(:empty) { display:block; margin:12px 0; color:#8b3918 }
 #offline small { display:block }
 footer { border-top:1px solid var(--line); margin-top:20px; padding-top:14px; font-size:14px }
+#moreApps { margin-top:8px }
 pre { white-space:pre-wrap }
 #editor { width:min(90vw,360px) }
 #editor.above-keyboard {

@@ -13,6 +13,7 @@ function translate() {
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
   for (const id of ['language','help','close','sound','reset']) el(id).setAttribute('aria-label',t[id]);
+  el('moreApps')?.setAttribute('aria-label',t.moreAppsLabel);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   paint();
 }
@@ -276,8 +277,8 @@ el('editForm').onsubmit = e => {
 document.addEventListener('keydown', e => {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey ||
       editor.open || dialog.open || e.target === language) return;
-  if (e.key === 'Enter' && e.repeat && e.target.matches('#add,#subtract')) e.preventDefault();
-  if (e.key === ' ' && (!e.target.matches('button:focus-visible') || e.target === el('add'))) {
+  if (e.key === 'Enter' && e.repeat && e.target?.matches?.('#add,#subtract')) e.preventDefault();
+  if (e.key === ' ' && (!e.target?.matches?.('button:focus-visible') || e.target === el('add'))) {
     e.preventDefault();
     if (!e.repeat) change(count+1,1);
   }
