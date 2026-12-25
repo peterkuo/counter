@@ -352,3 +352,92 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
   assert.equal(simulate(entry,false).length,0);
   assert.equal(simulate(entry,true,true).length,0);
 });
+
+test('R2 design tokens, Open Graph, reduced motion, and error escape hatch', () => {
+  const page = read('index.html');
+  const file = read('offline.html');
+  const css = read('style.css');
+  for (const prop of ['og:type','og:title','og:description','og:url','og:image']) {
+    assert.match(page, new RegExp(`<meta property="${prop}" content="[^"]+">`), prop);
+  }
+  for (const token of ['--bg:','--surface:','--ink:','--accent:','--line:','--radius:','--tap-min:44px']) {
+    assert.ok(css.includes(token), token);
+  }
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\s*\{[\s\S]*?animation-duration:\s*0\.01ms !important/);
+  assert.match(css, /#shareStatus\s*\{[^}]*position:\s*fixed/);
+  for (const doc of [page, file]) {
+    assert.match(doc, /id="appError"[^>]*role="alert"/);
+    assert.match(doc, /id="reloadApp"/);
+    assert.match(doc, /id="resetSettings"/);
+  }
+  for (const [lang, t] of Object.entries(messages)) {
+    for (const key of ['appError','reloadApp','resetSettings']) assert.ok(t[key]?.trim(), lang+' '+key);
+  }
+});
+
+test('R2 schemaVersion migration, corrupt JSON fallback, and error escape reset', () => {
+  const makeNode = () => {
+    const node = {
+      hidden: true, textContent: '', value: '', dataset: {}, options: [{ text: '' }],
+      children: [], listeners: {},
+      get childElementCount() { return this.children.length; },
+      get lastElementChild() { return this.children[this.children.length - 1] || null; },
+      style: { setProperty(){}, removeProperty(){} },
+      classList: { toggle(){}, add(){}, remove(){}, contains:()=>false },
+      setAttribute(){}, removeAttribute(){},
+      addEventListener(type, fn){ (this.listeners[type] ||= []).push(fn); },
+      prepend(...items){ this.children.unshift(...items); },
+      append(...items){ this.children.push(...items); },
+      replaceChildren(...items){ this.children = [...items]; },
+      querySelector:()=>null, querySelectorAll:()=>[],
+      add(opt){ this.options.push(opt); }
+    };
+    return node;
+  };
+  function boot(initial, throwWrite = false) {
+    const store = new Map(Object.entries(initial));
+    const nodes = {};
+    const winListeners = {};
+    const get = id => (nodes[id] ||= makeNode());
+    const localStorage = {
+      getItem: k => store.has(k) ? store.get(k) : null,
+      setItem: (k, v) => { if (throwWrite) throw Error('quota'); store.set(k, v); },
+      removeItem: k => { store.delete(k); }
+    };
+    const ctx = {
+      RELEASE: 'v013', messages, choice: null, storageKey: 'webCounter.language',
+      updateLanguage: () => 'en', matchLanguage: () => null,
+      document: {
+        documentElement: { lang: 'en' }, title: 'Counter',
+        getElementById: get, querySelector: () => get('dialog'), querySelectorAll: () => [],
+        addEventListener(){}, createElement: makeNode, createElementNS: () => makeNode(), createTextNode: () => ({})
+      },
+      window: { addEventListener(type, fn){ (winListeners[type] ||= []).push(fn); } },
+      localStorage, location: { protocol: 'https:', origin: 'https://example.org', pathname: '/', href: 'https://example.org/', search: '', assign(){} },
+      history: { replaceState(){} }, navigator: {}, Option: class { constructor(text, value){ this.text=text; this.value=value; } },
+      matchMedia: () => ({ matches: true }),
+      setTimeout: () => 0, clearTimeout(){}, cancelAnimationFrame(){}, requestAnimationFrame: fn => fn(),
+      URL, Number, String, JSON, Array, Object, Error
+    };
+    runInNewContext(read('app.js'), ctx);
+    return { store, nodes, winListeners };
+  }
+  const corrupt = boot({ 'webCounter.count': '42', 'webCounter.sound': 'true', 'webCounter.meta': '{broken json' });
+  assert.equal(corrupt.nodes.value.textContent, 42);
+  assert.equal(corrupt.nodes.warning?.hidden ?? true, true);
+  assert.deepEqual(JSON.parse(corrupt.store.get('webCounter.meta')), { schemaVersion: 1, count: 42, sound: true });
+  for (const fn of corrupt.winListeners.error || []) fn({ message: 'unexpected runtime error' });
+  assert.equal(corrupt.nodes.appError.hidden, false);
+  for (const fn of corrupt.nodes.resetSettings.listeners.click || []) fn();
+  assert.equal(corrupt.nodes.appError.hidden, true);
+  assert.equal(corrupt.nodes.value.textContent, 0);
+  assert.equal(corrupt.store.has('webCounter.meta'), false);
+
+  const migrated = boot({ 'webCounter.count': '7' });
+  assert.equal(migrated.nodes.value.textContent, 7);
+  assert.deepEqual(JSON.parse(migrated.store.get('webCounter.meta')), { schemaVersion: 1, count: 7, sound: false });
+
+  const blocked = boot({ 'webCounter.count': '5' }, true);
+  assert.equal(blocked.nodes.value.textContent, 5);
+  assert.equal(blocked.nodes.warning.hidden, false);
+});

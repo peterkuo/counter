@@ -6,6 +6,11 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
   <meta name="description" content="counter — a simple offline tally counter for phones, tablets and desktops.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="counter — Tally counter">
+  <meta property="og:description" content="counter — a simple offline tally counter for phones, tablets and desktops.">
+  <meta property="og:url" content="https://peterkuo.github.io/counter/">
+  <meta property="og:image" content="https://peterkuo.github.io/counter/icons/app-512.png">
   <title>Counter</title>
   <meta name="apple-mobile-web-app-title" content="Counter">
   <meta name="application-name" content="Counter">
@@ -85,6 +90,13 @@
     </div>
     <aside id="warning" role="status" hidden data-text="storage" dir="auto"></aside>
     <aside id="audioError" role="alert" hidden data-text="audioError" dir="auto"></aside>
+    <aside id="appError" class="escape" role="alert" hidden>
+      <span data-text="appError" dir="auto">Something went wrong.</span>
+      <div class="escape-actions">
+        <button id="reloadApp" type="button" data-text="reloadApp">Reload</button>
+        <button id="resetSettings" type="button" data-text="resetSettings">Reset settings</button>
+      </div>
+    </aside>
   </main>
   <dialog aria-labelledby="guide">
     <form method="dialog">
@@ -92,7 +104,7 @@
       <button id="close" aria-label="Close">×</button>
     </form>
     <button id="share" type="button" data-text="share">Share this app</button>
-    <span id="shareStatus" role="status"></span>
+    <span id="shareStatus" role="status" aria-live="polite"></span>
     <p data-rich="helpCount"></p>
     <p data-rich="helpEdit"></p>
     <p data-rich="helpDevice"></p>

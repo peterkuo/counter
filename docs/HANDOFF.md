@@ -1,5 +1,33 @@
 # counter 接手紀錄
 
+## v013 R2 規範升級、UI 打磨、CI 與 v012 封存（2026-12-25）
+
+- **目前做到哪**：依使用者本輪授權，完成最新 `webapp-kit` 規範（`d6540e5`）全面升級、UI／微互動打磨、封存 `v012` 歷史快照（`history/v012.html`、`history/index.json`）、編版 `v013`、重建 `offline.html`、新增 GitHub Actions CI 與 `tools/smoke.mjs`，並通過單元測試（23/23 PASS）與無頭 Edge `159.0.4402.78` CDP 雙模式（HTTP + `file://`）驗收，準備提交並推送 `origin/main`（發布 GitHub Pages；`webApps` 公開清單由協調者統一批次同步）。
+- **本版變更（v013）**：
+  - **四層 `docs/KNOWLEDGE.md`**：對齊 `webapp-kit/template/docs/KNOWLEDGE.md` 結構（🎯 願景／憲法／真人原話保留 → 💡 給人看的技術真相與決策依據 → ⭐ 核心決策與踩坑解法 → 📥 近期收件區），保留所有既有憲法與決策並壓縮精簡。
+  - **穩健性底線（防禦性前端）**：
+    - `app.js` 新增 `webCounter.meta`（`schemaVersion: 1`）並保留／鏡像原有 `webCounter.count`、`webCounter.sound` 鍵；讀取遇損毀 JSON 或配額失敗時安全降級不白屏（嚴格維持直寫 `localStorage.getItem/setItem/removeItem(...)`，通過 `history.mjs` 隔離檢查）。
+    - 新增全域 `window.error` / `unhandledrejection` 逃生出口 `#appError`（18 語系 `appError`、`reloadApp`、`resetSettings`），提供「重新載入」（`location.assign` 避開離線禁用規則）與逐鍵清除之「重設設定」自救按鈕，平時隱藏零干擾。
+    - 確認零外部執行期 CDN 依賴（Zero CDN Drift）。
+  - **系列一致性與 UI 專業打磨**：
+    - `style.css` 補齊共用 CSS Design Tokens（`--bg`、`--surface`、`--surface-soft`、`--ink`、`--muted`、`--accent`、`--accent-hover`、`--focus`、`--line`、`--radius`、`--tap-min: 44px`）。
+    - `320px` 窄螢幕頂列維持全部圖示按鈕 ≥ `44×44px` 且 0 碰撞、0 折行、0 溢位；`#close` 對齊 `44×44px` 正圓角方形；`#undo` 加上柔和邊框與微陰影。
+    - 校調文字對比度：`#version` `#4c4e48`（7.13:1）、`.byline` `#595b53`（對最暗漸層底 5.27:1）、`#share` 暖橘柔調按鈕（7.2:1）、確定鍵（6.24:1），全數穩過 WCAG AA。
+    - **R053 分享按鈕打磨**：「？」說明頁頂端 `#share` 動態注入內聯 SVG 分享圖示（兼顧 `verify.mjs` 契約、無 `url(` 與 RTL 鏡像）；`#shareStatus` 升級為 `position: fixed` 浮動膠囊 Toast，**0px 版面擠動**、約 **1.8 秒自動淡出**。
+    - 補齊 `?` 鍵盤快捷鍵開啟「？」說明（搭配既有 `Esc` 關彈窗與 `Ctrl/⌘+S` 下載離線單檔），以及 `<dialog>` 開啟微淡入、`aside` 浮動警示膠囊、完整 `@media (prefers-reduced-motion: reduce)`（長按歸零改靜態暖橘高亮以免 0.01ms 動畫誤導 1 秒語義）。
+    - `index.html` 補齊 Open Graph（`og:type`、`og:title`、`og:description`、`og:url`、`og:image`）。
+  - **GitHub Actions CI 與歷史封存**：
+    - 新增 `.github/workflows/verify.yml`（執行 `node --test tools/verify.mjs`、`node tools/smoke.mjs` 及發布後 Pages smoke check）與 `tools/smoke.mjs`；`tools/preview.mjs` 匯出 `isAllowedPreviewFile` 並加上主程序守衛。
+    - 以 `tools/history.mjs` 封存 `v012`（`9bb7bbda9c755b21c6e3605ef48711a4ccf0a33d`）至 `history/v012.html` 與 `history/index.json`。
+    - `tools/verify.mjs` 新增 R2 Design Tokens／OG／reduced motion／逃生出口及 `schemaVersion` 遷移＋損毀 JSON 降級測試（共 23 項全過）。
+- **怎麼測試**：
+  - `node tools/offline.mjs`、`node --test tools/verify.mjs`（23/23 PASS）。
+  - `node tools/preview.mjs` 預覽；CI 或已安裝 Playwright 環境可跑 `node tools/smoke.mjs`（支援 `--url` 查驗正式站）或 `node tools/counter-check.mjs http://127.0.0.1:4173/`。
+- **已知限制與實機待測**：
+  - 本機未安裝 Playwright，改以零依賴無頭 Edge `159.0.4402.78` CDP 驗證（HTTP 預覽 5 尺寸 + 18 語系 + 互動／進位／還原／損毀 JSON 修復／`?`／`#share` Toast 0px 擠動／逃生出口／`Esc` + `file://` 離線單檔，全數 PASS）。
+  - 實機待測：iPhone／iPad Safari、Android Chrome（瀏覽器與主畫面直橫向、安全區清晰度、螢幕鍵盤、握持、音效震動、R042 選字複製、R053 原生分享表單、R037 從主畫面清單開啟）、Mac 實體 `⌘S` 與非母語譯文校稿。
+  - `webApps` 公開目錄同步留待協調者統一批次執行。
+
 ## v012 專家定案補齊：品牌字樣、R037、R053 與 R034（2026-12-25）
 
 - **目前做到哪**：依使用者授權（「依你判斷。開工，git gh，收尾」）完成 `v012` 實作、離線建置、單元測試（21/21 PASS）與無頭 Edge 雙模式（HTTP + `offline.html`）驗收，準備提交並透過 `publish-app.mjs counter --publish` 發布至 `peterkuo/counter`（`main`）並同步公開目錄 `webApps` 與本機清單。

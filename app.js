@@ -21,6 +21,23 @@ function renderRich(node, text) {
   }
 }
 
+function createShareIcon() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const [cx, cy] of [[18, 5], [6, 12], [18, 19]]) {
+    const circle = document.createElementNS(svg.namespaceURI, 'circle');
+    circle.setAttribute('cx', cx);
+    circle.setAttribute('cy', cy);
+    circle.setAttribute('r', '2.4');
+    svg.append(circle);
+  }
+  const path = document.createElementNS(svg.namespaceURI, 'path');
+  path.setAttribute('d', 'm8.2 10.8 7.6-4.5M8.2 13.2l7.6 4.5');
+  svg.append(path);
+  return svg;
+}
+
 function translate() {
   const code = updateLanguage();
   const t = messages[code];
@@ -30,6 +47,8 @@ function translate() {
   el('moreApps')?.setAttribute('aria-label',t.moreAppsLabel);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   for (const node of document.querySelectorAll('[data-rich]')) renderRich(node, t[node.dataset.rich]);
+  const shareBtn = el('share');
+  if (shareBtn && !shareBtn.querySelector('svg')) shareBtn.prepend(createShareIcon());
   paint();
 }
 language.onchange = () => {
@@ -48,15 +67,21 @@ language.onchange = () => {
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 el('help').onclick = () => { stopHold(); dialog.showModal(); };
 const shareStatus = el('shareStatus');
-let shareTimer;
+let shareTimer, shareClearTimer;
 function showShareStatus(key) {
   clearTimeout(shareTimer);
+  clearTimeout(shareClearTimer);
   shareStatus.dataset.text = key;
   shareStatus.textContent = messages[document.documentElement.lang][key];
+  void shareStatus.offsetWidth;
+  shareStatus.classList.add('show');
   shareTimer = setTimeout(() => {
-    delete shareStatus.dataset.text;
-    shareStatus.textContent = '';
-  }, 3500);
+    shareStatus.classList.remove('show');
+    shareClearTimer = setTimeout(() => {
+      delete shareStatus.dataset.text;
+      shareStatus.textContent = '';
+    }, 220);
+  }, 1800);
 }
 el('share').onclick = async () => {
   const shareUrl = location.protocol === 'file:'
@@ -140,16 +165,84 @@ let undoCount = null;
 let undoTimer;
 let hold;
 let audio;
-const keys = {count:'webCounter.count', sound:'webCounter.sound'};
-try {
-  const saved = Number(localStorage.getItem(keys.count));
-  if (Number.isInteger(saved) && saved >= 0 && saved <= limit) count = saved;
-  sound = localStorage.getItem(keys.sound) === 'true';
-} catch { el('warning').hidden = false; }
+const SCHEMA_VERSION = 1;
+const keys = {count:'webCounter.count', sound:'webCounter.sound', meta:'webCounter.meta'};
+function readSavedState() {
+  let legacyCount = 0;
+  let legacySound = false;
+  let hasLegacy = false;
+  let storageOk = true;
+  try {
+    const rawCount = localStorage.getItem(keys.count);
+    const rawSound = localStorage.getItem(keys.sound);
+    if (rawCount !== null) {
+      const parsedCount = Number(rawCount);
+      if (Number.isInteger(parsedCount) && parsedCount >= 0 && parsedCount <= limit) {
+        legacyCount = parsedCount;
+        hasLegacy = true;
+      }
+    }
+    if (rawSound !== null) {
+      legacySound = rawSound === 'true';
+      hasLegacy = true;
+    }
+  } catch { storageOk = false; }
+
+  let resolvedCount = legacyCount;
+  let resolvedSound = legacySound;
+  let needMetaWrite = false;
+  if (storageOk) {
+    try {
+      const rawMeta = localStorage.getItem(keys.meta);
+      if (rawMeta) {
+        const meta = JSON.parse(rawMeta);
+        if (meta && typeof meta === 'object' && !Array.isArray(meta)) {
+          const validCount = Number.isInteger(meta.count) && meta.count >= 0 && meta.count <= limit;
+          const validSound = typeof meta.sound === 'boolean';
+          if (validCount && validSound && meta.schemaVersion === SCHEMA_VERSION) {
+            resolvedCount = meta.count;
+            resolvedSound = meta.sound;
+          } else {
+            if (validCount) resolvedCount = meta.count;
+            if (validSound) resolvedSound = meta.sound;
+            needMetaWrite = true;
+          }
+        } else {
+          needMetaWrite = true;
+        }
+      } else if (hasLegacy) {
+        needMetaWrite = true;
+      }
+    } catch {
+      needMetaWrite = true;
+    }
+  }
+  if (!storageOk) {
+    el('warning').hidden = false;
+  } else if (needMetaWrite) {
+    try {
+      localStorage.setItem(keys.meta, JSON.stringify({
+        schemaVersion: SCHEMA_VERSION,
+        count: resolvedCount,
+        sound: resolvedSound
+      }));
+    } catch { el('warning').hidden = false; }
+  }
+  return { count: resolvedCount, sound: resolvedSound };
+}
+const initialState = readSavedState();
+count = initialState.count;
+sound = initialState.sound;
 
 function save(key, value) {
-  try { localStorage.setItem(keys[key], String(value)); }
-  catch { el('warning').hidden = false; }
+  try {
+    localStorage.setItem(keys[key], String(value));
+    localStorage.setItem(keys.meta, JSON.stringify({
+      schemaVersion: SCHEMA_VERSION,
+      count,
+      sound
+    }));
+  } catch { el('warning').hidden = false; }
 }
 
 // Original strokes on a 60 × 96 grid keep the wheels identical across platforms.
@@ -334,12 +427,51 @@ el('editForm').onsubmit = e => {
   change(Number(raw));
 };
 document.addEventListener('keydown', e => {
-  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey ||
-      editor.open || dialog.open || e.target === language) return;
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey ||
+      editor.open || dialog.open || e.target === language ||
+      e.target?.matches?.('input,textarea,select,[contenteditable="true"]')) return;
+  if (e.key === '?') {
+    e.preventDefault();
+    stopHold();
+    dialog.showModal();
+    return;
+  }
+  if (e.shiftKey) return;
   if (e.key === 'Enter' && e.repeat && e.target?.matches?.('#add,#subtract')) e.preventDefault();
   if (e.key === ' ' && (!e.target?.matches?.('button:focus-visible') || e.target === el('add'))) {
     e.preventDefault();
     if (!e.repeat) change(count+1,1);
   }
+});
+
+let appErrorShown = false;
+function showAppError(message) {
+  if (appErrorShown) return;
+  if (typeof message === 'string' && /ResizeObserver loop|Script error\.?/i.test(message)) return;
+  appErrorShown = true;
+  const bar = el('appError');
+  if (bar) bar.hidden = false;
+}
+window.addEventListener('error', event => showAppError(event?.message));
+window.addEventListener('unhandledrejection', event => showAppError(event?.reason?.message || String(event?.reason || '')));
+el('reloadApp')?.addEventListener('click', () => {
+  const target = location.protocol === 'file:' ? location.href.split('#')[0] : location.pathname + location.search;
+  location.assign(target);
+});
+el('resetSettings')?.addEventListener('click', () => {
+  try { localStorage.removeItem(keys.count); } catch {}
+  try { localStorage.removeItem(keys.sound); } catch {}
+  try { localStorage.removeItem(keys.meta); } catch {}
+  try { localStorage.removeItem(storageKey); } catch {}
+  forgetUndo();
+  stopHold();
+  count = 0;
+  sound = false;
+  choice = null;
+  appErrorShown = false;
+  el('appError').hidden = true;
+  el('warning').hidden = true;
+  el('audioError').hidden = true;
+  translate();
 });
 translate();

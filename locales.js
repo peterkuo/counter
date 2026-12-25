@@ -948,3 +948,24 @@ for (const [code, labels] of Object.entries({
     "helpDevice": "จำนวนจะ**บันทึกไว้ในเบราว์เซอร์นี้** เสียงปิดไว้เป็นค่าเริ่มต้น—แตะ**ลำโพง**เพื่อเปิด และตรวจระดับเสียงหากไม่ได้ยิน"
   }
 })) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": { "appError": "Something went wrong.", "reloadApp": "Reload", "resetSettings": "Reset settings" },
+  "zh-TW": { "appError": "發生未預期的錯誤。", "reloadApp": "重新載入", "resetSettings": "重設設定" },
+  "zh-CN": { "appError": "发生未预期的错误。", "reloadApp": "重新加载", "resetSettings": "重置设置" },
+  "ja": { "appError": "予期しないエラーが発生しました。", "reloadApp": "再読み込み", "resetSettings": "設定をリセット" },
+  "ko": { "appError": "예기치 않은 오류가 발생했습니다.", "reloadApp": "새로고침", "resetSettings": "설정 초기화" },
+  "es": { "appError": "Algo salió mal.", "reloadApp": "Recargar", "resetSettings": "Restablecer ajustes" },
+  "pt": { "appError": "Algo deu errado.", "reloadApp": "Recarregar", "resetSettings": "Redefinir ajustes" },
+  "fr": { "appError": "Une erreur s’est produite.", "reloadApp": "Recharger", "resetSettings": "Réinitialiser" },
+  "de": { "appError": "Etwas ist schiefgelaufen.", "reloadApp": "Neu laden", "resetSettings": "Einstellungen zurücksetzen" },
+  "it": { "appError": "Si è verificato un errore.", "reloadApp": "Ricarica", "resetSettings": "Ripristina impostazioni" },
+  "ru": { "appError": "Произошла ошибка.", "reloadApp": "Обновить", "resetSettings": "Сбросить настройки" },
+  "tr": { "appError": "Bir sorun oluştu.", "reloadApp": "Yeniden yükle", "resetSettings": "Ayarları sıfırla" },
+  "ar": { "appError": "حدث خطأ غير متوقع.", "reloadApp": "إعادة التحميل", "resetSettings": "إعادة ضبط الإعدادات" },
+  "hi": { "appError": "कुछ गलत हो गया।", "reloadApp": "रीलोड करें", "resetSettings": "सेटिंग्स रीसेट करें" },
+  "bn": { "appError": "কিছু ভুল হয়েছে।", "reloadApp": "রিলোড করুন", "resetSettings": "সেটিংস রিসেট করুন" },
+  "id": { "appError": "Terjadi kesalahan.", "reloadApp": "Muat ulang", "resetSettings": "Setel ulang" },
+  "vi": { "appError": "Đã xảy ra sự cố.", "reloadApp": "Tải lại", "resetSettings": "Đặt lại cài đặt" },
+  "th": { "appError": "เกิดข้อผิดพลาดที่ไม่คาดคิด", "reloadApp": "โหลดใหม่", "resetSettings": "รีเซ็ตการตั้งค่า" }
+})) Object.assign(messages[code],labels);

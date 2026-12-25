@@ -6,6 +6,11 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
   <meta name="description" content="counter — a simple offline tally counter for phones, tablets and desktops.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="counter — Tally counter">
+  <meta property="og:description" content="counter — a simple offline tally counter for phones, tablets and desktops.">
+  <meta property="og:url" content="https://peterkuo.github.io/counter/">
+  <meta property="og:image" content="https://peterkuo.github.io/counter/icons/app-512.png">
   <title>Counter</title>
   <meta name="apple-mobile-web-app-title" content="Counter">
   <meta name="application-name" content="Counter">
@@ -14,12 +19,22 @@
 * { box-sizing:border-box }
 [hidden] { display:none !important }
 :root {
-  color:#373b38; background:#eae8e0;
-  font:16px/1.5 system-ui, "Segoe UI", sans-serif;
-  -webkit-text-size-adjust:100%;
+  --bg:#eae8e0;
+  --surface:#faf9f4;
+  --surface-soft:#e8e6de;
+  --ink:#323732;
+  --muted:#595b53;
+  --accent:#a64014;
+  --accent-hover:#8e3510;
+  --focus:#217672;
+  --line:#b9b6ac;
+  --radius:12px;
+  --tap-min:44px;
   --top-gap:40px;
   --gutter:clamp(16px,6vw,72px);
-  --line:#b9b6ac;
+  color:var(--ink); background:var(--bg);
+  font:16px/1.5 system-ui, "Segoe UI", sans-serif;
+  -webkit-text-size-adjust:100%;
 }
 body { margin:0; background:radial-gradient(ellipse at 35% 0%, #faf9f3, #eeece4 66%, #e4e1d8); }
 button,select,input { color:inherit; font:inherit }
@@ -28,7 +43,7 @@ button,select,.globe {
   user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
 }
 button { border:0; padding:0; background:none; display:grid; place-items:center }
-button:focus-visible,.globe:focus-within,a:focus-visible,input:focus-visible { outline:3px solid #217672; outline-offset:4px }
+button:focus-visible,.globe:focus-within,a:focus-visible,input:focus-visible { outline:3px solid var(--focus); outline-offset:4px }
 svg { display:block; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; pointer-events:none }
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
 main {
@@ -45,9 +60,9 @@ header {
 .brand { display:flex; align-items:center; gap:.42em; font-size:clamp(16px,4.7vw,23px); font-weight:700; letter-spacing:-.05em }
 .brand svg { width:1.46em; stroke-width:3.15 }
 .version-line { margin:3px auto 0 .7em; display:inline-flex; align-items:baseline; gap:.35em; white-space:nowrap; user-select:text; -webkit-user-select:text; -webkit-touch-callout:default; cursor:text; font:clamp(12px,3.1vw,14px) ui-monospace,Consolas,monospace }
-#version { color:#5d5f57; font:inherit }
-.byline { color:#6c6d65; font:inherit }
-header button,.globe { display:grid; place-items:center; width:clamp(44px,11vw,54px); height:46px; border-radius:14px; position:relative }
+#version { color:#4c4e48; font:inherit }
+.byline { color:var(--muted); font:inherit }
+header button,.globe { display:grid; place-items:center; width:clamp(var(--tap-min),11vw,54px); min-width:var(--tap-min); height:46px; min-height:var(--tap-min); border-radius:14px; position:relative }
 header button svg,.globe svg { width:24px }
 .globe select { position:absolute; inset:0; width:100%; height:100%; opacity:0 }
 [aria-pressed=false] .waves,[aria-pressed=true] .mute { display:none }
@@ -98,7 +113,7 @@ header button svg,.globe svg { width:24px }
   width:18cqw; height:6cqw;
   background:radial-gradient(circle,#615f57 22%,#9d9b91 31%,#fffefb 39%,transparent 48%) 0 0 / 3cqw 3cqw;
 }
-#undo { position:absolute; inset:0; background:#efede4; border-radius:10cqw; color:#95380e; font-weight:600; font-size:clamp(12px,3.5cqw,18px); line-height:1.2; overflow-wrap:anywhere }
+#undo { position:absolute; inset:0; min-height:var(--tap-min); background:#efede4; border:1px solid color-mix(in srgb, var(--accent) 22%, transparent); box-shadow:0 2px 6px #39352e20,inset 0 1px 0 #fff; border-radius:10cqw; color:#95380e; font-weight:600; font-size:clamp(12px,3.5cqw,18px); line-height:1.2; overflow-wrap:anywhere }
 .key {
   position:relative; border-radius:12cqw; height:clamp(50px,17cqw,86px);
   padding:1.1cqw; background:linear-gradient(#a9a698,#e1dfd4); box-shadow:0 2px 2px #fff,inset 0 2px 3px #514d4654;
@@ -160,7 +175,22 @@ header button svg,.globe svg { width:24px }
   box-shadow:inset 0 2px 3px #ffd7a98c,inset 0 -4px 6px #c7491a66,0 1px 2px #853619,0 3px 6px #46260961;
 }
 #add[aria-disabled=true] span { filter:saturate(.35) }
-aside { position:fixed; bottom:env(safe-area-inset-bottom,0px); color:#852f15; background:#fff4e1; font-size:13px; text-align:center; pointer-events:none }
+aside {
+  position:fixed; left:50%; transform:translateX(-50%);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 12px);
+  max-width:min(92vw,460px); padding:8px 14px; border-radius:var(--radius);
+  border:1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  box-shadow:0 8px 24px #2c241b24; z-index:40;
+  color:#852f15; background:#fff4e1; font-size:13px; text-align:center; pointer-events:none;
+}
+aside.escape {
+  pointer-events:auto; display:grid; gap:8px; padding:12px 14px; z-index:120;
+  background:var(--surface); color:var(--ink); border-color:var(--line);
+}
+.escape-actions { display:flex; gap:8px; justify-content:center; flex-wrap:wrap }
+.escape-actions button { min-height:var(--tap-min); padding:8px 14px; border-radius:var(--radius); background:var(--surface-soft); font-weight:600; font-size:14px }
+#reloadApp { background:var(--accent); color:#fff }
+@media (hover:hover) { #reloadApp:hover { background:var(--accent-hover) } .escape-actions button:not(#reloadApp):hover { background:#dddbd2 } }
 @media (min-aspect-ratio: 11/10) {
   :root { --gutter:6vw }
   main { min-height:285px; padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5vh) }
@@ -179,28 +209,58 @@ aside { position:fixed; bottom:env(safe-area-inset-bottom,0px); color:#852f15; b
   main { --gutter:5.4vw }
 }
 @media (max-width:350px) {
-  :root { --gutter:10px }
-  .brand { font-size:13.5px; gap:.3em }
-  .version-line { margin-left:4px; font-size:9.5px; gap:.25em }
-  header button,.globe { width:40px }
+  :root { --gutter:8px }
+  .brand { font-size:13px; gap:.25em }
+  .version-line { margin-left:4px; font-size:9px; gap:.2em }
+  header button,.globe { width:var(--tap-min) }
 }
 dialog {
-  background:#faf9f4; color:#323732; border:none; border-radius:24px; padding:24px; width:min(92vw,480px);
+  background:var(--surface); color:var(--ink);
+  border:1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  border-radius:24px; padding:24px; width:min(92vw,480px);
   max-height:80dvh; box-shadow:0 14px 80px #23231540; overflow-wrap:anywhere;
 }
+dialog[open] { animation:dialogIn 140ms ease-out }
+@keyframes dialogIn { from { opacity:0; transform:translateY(6px) } to { opacity:1; transform:translateY(0) } }
 dialog::backdrop { background:#28271f66 }
 dialog form:first-child:not(#editForm),.actions { display:flex; align-items:center; justify-content:space-between; gap:12px }
 dialog h2 { margin:0; font-size:21px }
 dialog h3 { margin-bottom:.3em; font-size:16px }
-dialog p { margin:.5em 0 1em }
-dialog button,dialog a { border-radius:12px; min-height:44px; padding:9px 14px; font-weight:600; background:#e8e6de }
+dialog p { margin:.55em 0 1em; line-height:1.6 }
+dialog [data-rich] { color:#3a3f3a }
+dialog button,dialog a {
+  border-radius:var(--radius); min-height:var(--tap-min); padding:9px 14px;
+  font-weight:600; background:var(--surface-soft);
+  transition:background-color 140ms ease, transform 90ms ease;
+}
+dialog button:active,dialog a:active { transform:translateY(1px) }
+@media (hover:hover) {
+  dialog button:hover,dialog a:hover { background:#dedcd2 }
+  #share:hover { background:#edd7c8 }
+}
 dialog a { display:block; color:#305752; text-align:center }
-#close { font-size:24px; height:44px; line-height:1 }
-#share { width:100%; margin:12px 0 4px }
-#shareStatus:not(:empty) { display:block; margin:4px 0 8px; color:#305752; font-size:14px }
+#close { font-size:24px; width:var(--tap-min); height:var(--tap-min); padding:0; line-height:1 }
+#share {
+  width:100%; margin:14px 0 10px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  background:#f6e7dc; color:#852f15;
+  border:1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+}
+#share svg { width:18px; height:18px; flex:none; stroke-width:2 }
+#shareStatus {
+  position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  z-index:100; max-width:min(88vw,360px); padding:10px 18px;
+  border-radius:999px; background:#262926; color:var(--surface);
+  font-size:14px; font-weight:600; line-height:1.35; text-align:center;
+  overflow-wrap:anywhere; box-shadow:0 10px 28px #1d1b1640;
+  pointer-events:none; opacity:0; transform:translate(-50%, 8px);
+  transition:opacity 180ms ease, transform 180ms ease;
+}
+#shareStatus.show { opacity:1; transform:translate(-50%, 0) }
+#shareStatus:empty { display:none }
 #update { width:100%; margin-bottom:10px }
 #updateStatus:not(:empty) { display:block; margin:12px 0; color:#8b3918 }
-#offline small { display:block }
+#offline small { display:block; margin-top:2px; color:#4f6b67; font-weight:500; font-size:12px }
 footer { border-top:1px solid var(--line); margin-top:20px; padding-top:14px; font-size:14px }
 #moreApps { margin-top:8px }
 pre { white-space:pre-wrap }
@@ -215,13 +275,18 @@ pre { white-space:pre-wrap }
 }
 #editor.above-keyboard { padding-block:10px }
 #editor.above-keyboard #number { margin-top:5px }
-#number { width:100%; font-size:36px; font-variant-numeric:tabular-nums; text-align:center; border:1px solid var(--line); border-radius:12px; padding:6px; margin-top:15px }
+#number { width:100%; font-size:36px; font-variant-numeric:tabular-nums; text-align:center; border:1px solid var(--line); border-radius:var(--radius); padding:6px; margin-top:15px }
 #range { text-align:center; font-size:14px }
 #number[aria-invalid=true] { border:2px solid #b03819 }
 #number[aria-invalid=true] + p { color:#ae3819; font-weight:bold }
 .actions button { flex:1 }
-.actions button[type=submit] { background:#a64014; color:white }
-@media (prefers-reduced-motion:reduce) { * { transition:none !important } }
+.actions button[type=submit] { background:var(--accent); color:white }
+@media (hover:hover) { .actions button[type=submit]:hover { background:var(--accent-hover) } }
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important }
+  #reset.holding span::before { display:none }
+  #reset.holding span { background:linear-gradient(#ffe3cc,#ffc194) }
+}
 
 /* Use the same top and bottom edges for the drums + controls and the plate. */
 main { position:relative }
@@ -321,6 +386,13 @@ main { position:relative }
     </div>
     <aside id="warning" role="status" hidden data-text="storage" dir="auto"></aside>
     <aside id="audioError" role="alert" hidden data-text="audioError" dir="auto"></aside>
+    <aside id="appError" class="escape" role="alert" hidden>
+      <span data-text="appError" dir="auto">Something went wrong.</span>
+      <div class="escape-actions">
+        <button id="reloadApp" type="button" data-text="reloadApp">Reload</button>
+        <button id="resetSettings" type="button" data-text="resetSettings">Reset settings</button>
+      </div>
+    </aside>
   </main>
   <dialog aria-labelledby="guide">
     <form method="dialog">
@@ -328,7 +400,7 @@ main { position:relative }
       <button id="close" aria-label="Close">×</button>
     </form>
     <button id="share" type="button" data-text="share">Share this app</button>
-    <span id="shareStatus" role="status"></span>
+    <span id="shareStatus" role="status" aria-live="polite"></span>
     <p data-rich="helpCount"></p>
     <p data-rich="helpEdit"></p>
     <p data-rich="helpDevice"></p>
@@ -1322,6 +1394,27 @@ for (const [code, labels] of Object.entries({
     "helpDevice": "จำนวนจะ**บันทึกไว้ในเบราว์เซอร์นี้** เสียงปิดไว้เป็นค่าเริ่มต้น—แตะ**ลำโพง**เพื่อเปิด และตรวจระดับเสียงหากไม่ได้ยิน"
   }
 })) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": { "appError": "Something went wrong.", "reloadApp": "Reload", "resetSettings": "Reset settings" },
+  "zh-TW": { "appError": "發生未預期的錯誤。", "reloadApp": "重新載入", "resetSettings": "重設設定" },
+  "zh-CN": { "appError": "发生未预期的错误。", "reloadApp": "重新加载", "resetSettings": "重置设置" },
+  "ja": { "appError": "予期しないエラーが発生しました。", "reloadApp": "再読み込み", "resetSettings": "設定をリセット" },
+  "ko": { "appError": "예기치 않은 오류가 발생했습니다.", "reloadApp": "새로고침", "resetSettings": "설정 초기화" },
+  "es": { "appError": "Algo salió mal.", "reloadApp": "Recargar", "resetSettings": "Restablecer ajustes" },
+  "pt": { "appError": "Algo deu errado.", "reloadApp": "Recarregar", "resetSettings": "Redefinir ajustes" },
+  "fr": { "appError": "Une erreur s’est produite.", "reloadApp": "Recharger", "resetSettings": "Réinitialiser" },
+  "de": { "appError": "Etwas ist schiefgelaufen.", "reloadApp": "Neu laden", "resetSettings": "Einstellungen zurücksetzen" },
+  "it": { "appError": "Si è verificato un errore.", "reloadApp": "Ricarica", "resetSettings": "Ripristina impostazioni" },
+  "ru": { "appError": "Произошла ошибка.", "reloadApp": "Обновить", "resetSettings": "Сбросить настройки" },
+  "tr": { "appError": "Bir sorun oluştu.", "reloadApp": "Yeniden yükle", "resetSettings": "Ayarları sıfırla" },
+  "ar": { "appError": "حدث خطأ غير متوقع.", "reloadApp": "إعادة التحميل", "resetSettings": "إعادة ضبط الإعدادات" },
+  "hi": { "appError": "कुछ गलत हो गया।", "reloadApp": "रीलोड करें", "resetSettings": "सेटिंग्स रीसेट करें" },
+  "bn": { "appError": "কিছু ভুল হয়েছে।", "reloadApp": "রিলোড করুন", "resetSettings": "সেটিংস রিসেট করুন" },
+  "id": { "appError": "Terjadi kesalahan.", "reloadApp": "Muat ulang", "resetSettings": "Setel ulang" },
+  "vi": { "appError": "Đã xảy ra sự cố.", "reloadApp": "Tải lại", "resetSettings": "Đặt lại cài đặt" },
+  "th": { "appError": "เกิดข้อผิดพลาดที่ไม่คาดคิด", "reloadApp": "โหลดใหม่", "resetSettings": "รีเซ็ตการตั้งค่า" }
+})) Object.assign(messages[code],labels);
 </script>
 <script>
 // Generated from the directory labels and the English manifest.
@@ -1374,7 +1467,7 @@ function updateLanguage() {
 updateLanguage();
 </script>
 <script>
-const RELEASE = 'v012';
+const RELEASE = 'v013';
 </script>
 <script>
 'use strict';
@@ -1400,6 +1493,23 @@ function renderRich(node, text) {
   }
 }
 
+function createShareIcon() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const [cx, cy] of [[18, 5], [6, 12], [18, 19]]) {
+    const circle = document.createElementNS(svg.namespaceURI, 'circle');
+    circle.setAttribute('cx', cx);
+    circle.setAttribute('cy', cy);
+    circle.setAttribute('r', '2.4');
+    svg.append(circle);
+  }
+  const path = document.createElementNS(svg.namespaceURI, 'path');
+  path.setAttribute('d', 'm8.2 10.8 7.6-4.5M8.2 13.2l7.6 4.5');
+  svg.append(path);
+  return svg;
+}
+
 function translate() {
   const code = updateLanguage();
   const t = messages[code];
@@ -1409,6 +1519,8 @@ function translate() {
   el('moreApps')?.setAttribute('aria-label',t.moreAppsLabel);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   for (const node of document.querySelectorAll('[data-rich]')) renderRich(node, t[node.dataset.rich]);
+  const shareBtn = el('share');
+  if (shareBtn && !shareBtn.querySelector('svg')) shareBtn.prepend(createShareIcon());
   paint();
 }
 language.onchange = () => {
@@ -1427,15 +1539,21 @@ language.onchange = () => {
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 el('help').onclick = () => { stopHold(); dialog.showModal(); };
 const shareStatus = el('shareStatus');
-let shareTimer;
+let shareTimer, shareClearTimer;
 function showShareStatus(key) {
   clearTimeout(shareTimer);
+  clearTimeout(shareClearTimer);
   shareStatus.dataset.text = key;
   shareStatus.textContent = messages[document.documentElement.lang][key];
+  void shareStatus.offsetWidth;
+  shareStatus.classList.add('show');
   shareTimer = setTimeout(() => {
-    delete shareStatus.dataset.text;
-    shareStatus.textContent = '';
-  }, 3500);
+    shareStatus.classList.remove('show');
+    shareClearTimer = setTimeout(() => {
+      delete shareStatus.dataset.text;
+      shareStatus.textContent = '';
+    }, 220);
+  }, 1800);
 }
 el('share').onclick = async () => {
   const shareUrl = location.protocol === 'file:'
@@ -1519,16 +1637,84 @@ let undoCount = null;
 let undoTimer;
 let hold;
 let audio;
-const keys = {count:'webCounter.count', sound:'webCounter.sound'};
-try {
-  const saved = Number(localStorage.getItem(keys.count));
-  if (Number.isInteger(saved) && saved >= 0 && saved <= limit) count = saved;
-  sound = localStorage.getItem(keys.sound) === 'true';
-} catch { el('warning').hidden = false; }
+const SCHEMA_VERSION = 1;
+const keys = {count:'webCounter.count', sound:'webCounter.sound', meta:'webCounter.meta'};
+function readSavedState() {
+  let legacyCount = 0;
+  let legacySound = false;
+  let hasLegacy = false;
+  let storageOk = true;
+  try {
+    const rawCount = localStorage.getItem(keys.count);
+    const rawSound = localStorage.getItem(keys.sound);
+    if (rawCount !== null) {
+      const parsedCount = Number(rawCount);
+      if (Number.isInteger(parsedCount) && parsedCount >= 0 && parsedCount <= limit) {
+        legacyCount = parsedCount;
+        hasLegacy = true;
+      }
+    }
+    if (rawSound !== null) {
+      legacySound = rawSound === 'true';
+      hasLegacy = true;
+    }
+  } catch { storageOk = false; }
+
+  let resolvedCount = legacyCount;
+  let resolvedSound = legacySound;
+  let needMetaWrite = false;
+  if (storageOk) {
+    try {
+      const rawMeta = localStorage.getItem(keys.meta);
+      if (rawMeta) {
+        const meta = JSON.parse(rawMeta);
+        if (meta && typeof meta === 'object' && !Array.isArray(meta)) {
+          const validCount = Number.isInteger(meta.count) && meta.count >= 0 && meta.count <= limit;
+          const validSound = typeof meta.sound === 'boolean';
+          if (validCount && validSound && meta.schemaVersion === SCHEMA_VERSION) {
+            resolvedCount = meta.count;
+            resolvedSound = meta.sound;
+          } else {
+            if (validCount) resolvedCount = meta.count;
+            if (validSound) resolvedSound = meta.sound;
+            needMetaWrite = true;
+          }
+        } else {
+          needMetaWrite = true;
+        }
+      } else if (hasLegacy) {
+        needMetaWrite = true;
+      }
+    } catch {
+      needMetaWrite = true;
+    }
+  }
+  if (!storageOk) {
+    el('warning').hidden = false;
+  } else if (needMetaWrite) {
+    try {
+      localStorage.setItem(keys.meta, JSON.stringify({
+        schemaVersion: SCHEMA_VERSION,
+        count: resolvedCount,
+        sound: resolvedSound
+      }));
+    } catch { el('warning').hidden = false; }
+  }
+  return { count: resolvedCount, sound: resolvedSound };
+}
+const initialState = readSavedState();
+count = initialState.count;
+sound = initialState.sound;
 
 function save(key, value) {
-  try { localStorage.setItem(keys[key], String(value)); }
-  catch { el('warning').hidden = false; }
+  try {
+    localStorage.setItem(keys[key], String(value));
+    localStorage.setItem(keys.meta, JSON.stringify({
+      schemaVersion: SCHEMA_VERSION,
+      count,
+      sound
+    }));
+  } catch { el('warning').hidden = false; }
 }
 
 // Original strokes on a 60 × 96 grid keep the wheels identical across platforms.
@@ -1713,13 +1899,52 @@ el('editForm').onsubmit = e => {
   change(Number(raw));
 };
 document.addEventListener('keydown', e => {
-  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey ||
-      editor.open || dialog.open || e.target === language) return;
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey ||
+      editor.open || dialog.open || e.target === language ||
+      e.target?.matches?.('input,textarea,select,[contenteditable="true"]')) return;
+  if (e.key === '?') {
+    e.preventDefault();
+    stopHold();
+    dialog.showModal();
+    return;
+  }
+  if (e.shiftKey) return;
   if (e.key === 'Enter' && e.repeat && e.target?.matches?.('#add,#subtract')) e.preventDefault();
   if (e.key === ' ' && (!e.target?.matches?.('button:focus-visible') || e.target === el('add'))) {
     e.preventDefault();
     if (!e.repeat) change(count+1,1);
   }
+});
+
+let appErrorShown = false;
+function showAppError(message) {
+  if (appErrorShown) return;
+  if (typeof message === 'string' && /ResizeObserver loop|Script error\.?/i.test(message)) return;
+  appErrorShown = true;
+  const bar = el('appError');
+  if (bar) bar.hidden = false;
+}
+window.addEventListener('error', event => showAppError(event?.message));
+window.addEventListener('unhandledrejection', event => showAppError(event?.reason?.message || String(event?.reason || '')));
+el('reloadApp')?.addEventListener('click', () => {
+  const target = location.protocol === 'file:' ? location.href.split('#')[0] : location.pathname + location.search;
+  location.assign(target);
+});
+el('resetSettings')?.addEventListener('click', () => {
+  try { localStorage.removeItem(keys.count); } catch {}
+  try { localStorage.removeItem(keys.sound); } catch {}
+  try { localStorage.removeItem(keys.meta); } catch {}
+  try { localStorage.removeItem(storageKey); } catch {}
+  forgetUndo();
+  stopHold();
+  count = 0;
+  sound = false;
+  choice = null;
+  appErrorShown = false;
+  el('appError').hidden = true;
+  el('warning').hidden = true;
+  el('audioError').hidden = true;
+  translate();
 });
 translate();
 </script>
