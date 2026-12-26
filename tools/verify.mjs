@@ -441,3 +441,92 @@ test('R2 schemaVersion migration, corrupt JSON fallback, and error escape reset'
   assert.equal(blocked.nodes.value.textContent, 5);
   assert.equal(blocked.nodes.warning.hidden, false);
 });
+
+test('v014 disabled press-feedback lock, wide #undo, keyboard -1/+1, distinct tones, and clean Help', () => {
+  const css = read('style.css');
+  const page = read('index.html');
+  const site = read('site.js');
+  assert.match(css, /\.key:not\(\.miss\):not\(\[aria-disabled=true\]\):active span/);
+  assert.match(css, /#add:not\(\.miss\):not\(\[aria-disabled=true\]\):active span/);
+  assert.match(css, /#subtract\[aria-disabled=true\] span,#reset\[aria-disabled=true\] span/);
+  assert.match(css, /#undo\s*\{[^}]*inset:\s*0 45% 0 0/);
+  assert.match(css, /@media \(hover:none\) and \(pointer:coarse\)\s*\{\s*#offline small\s*\{\s*display:none\s*\}\s*\}/);
+  assert.match(page, /<details id="installGuide">\s*<summary data-text="installTitle">/);
+  assert.doesNotMatch(site, /· GoatCounter/);
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.ok(t.installTitle?.trim(), lang + ' installTitle');
+  }
+
+  // Verify keyboard -1/+1 shortcuts and distinct sound profiles in app.js
+  const docListeners = {};
+  const tones = [];
+  const makeNode = () => ({
+    hidden: true, textContent: '', value: '', dataset: {}, options: [{ text: '' }],
+    children: [], listeners: {},
+    get childElementCount() { return this.children.length; },
+    get lastElementChild() { return this.children[this.children.length - 1] || null; },
+    style: { setProperty(){}, removeProperty(){} },
+    classList: { toggle(){}, add(){}, remove(){}, contains:()=>false },
+    setAttribute(){}, removeAttribute(){},
+    addEventListener(type, fn){ (this.listeners[type] ||= []).push(fn); },
+    prepend(...items){ this.children.unshift(...items); },
+    append(...items){ this.children.push(...items); },
+    replaceChildren(...items){ this.children = [...items]; },
+    querySelector:()=>null, querySelectorAll:()=>[],
+    add(opt){ this.options.push(opt); }
+  });
+  const nodes = {};
+  const get = id => (nodes[id] ||= makeNode());
+  const FakeAudio = class {
+    constructor() { this.currentTime = 0; this.state = 'running'; this.destination = {}; }
+    createOscillator() {
+      return {
+        type: '',
+        frequency: { setValueAtTime(hz){ tones.push(hz); }, exponentialRampToValueAtTime(){} },
+        connect(dest){ return dest; }, start(){}, stop(){}
+      };
+    }
+    createGain() { return { gain: { setValueAtTime(){}, exponentialRampToValueAtTime(){} }, connect(){ return {}; } }; }
+  };
+  const store = new Map([['webCounter.count', '2'], ['webCounter.sound', 'true']]);
+  runInNewContext(read('app.js'), {
+    RELEASE: 'v014', messages, choice: null, storageKey: 'webCounter.language',
+    updateLanguage: () => 'en', matchLanguage: () => null,
+    document: {
+      documentElement: { lang: 'en' }, title: 'Counter',
+      getElementById: get, querySelector: () => get('dialog'), querySelectorAll: () => [],
+      addEventListener(type, fn){ (docListeners[type] ||= []).push(fn); },
+      createElement: makeNode, createElementNS: () => makeNode(), createTextNode: () => ({})
+    },
+    window: { addEventListener(){}, AudioContext: FakeAudio },
+    localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) },
+    location: { protocol: 'https:', origin: 'https://example.org', pathname: '/', href: 'https://example.org/', search: '', assign(){} },
+    history: { replaceState(){} }, navigator: {}, Option: class { constructor(text, value){ this.text=text; this.value=value; } },
+    matchMedia: () => ({ matches: true }),
+    setTimeout: () => 0, clearTimeout(){}, cancelAnimationFrame(){}, requestAnimationFrame: fn => fn(),
+    URL, Number, String, JSON, Array, Object, Error
+  });
+  const fireKey = (key, extra = {}) => {
+    let prevented = false;
+    for (const fn of docListeners.keydown || []) {
+      fn({ key, repeat: false, defaultPrevented: false, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, target: null, preventDefault(){ prevented = true; }, ...extra });
+    }
+    return prevented;
+  };
+  assert.equal(nodes.value.textContent, 2);
+  assert.equal(fireKey('ArrowUp'), true);
+  assert.equal(nodes.value.textContent, 3);
+  assert.deepEqual(tones.slice(-2), [870, 510]);
+  assert.equal(fireKey('-'), true);
+  assert.equal(nodes.value.textContent, 2);
+  assert.deepEqual(tones.slice(-2), [560, 340]);
+  assert.equal(fireKey('ArrowDown'), true);
+  assert.equal(nodes.value.textContent, 1);
+  assert.equal(fireKey('Backspace'), true);
+  assert.equal(nodes.value.textContent, 0);
+  // Repeat key should be ignored
+  assert.equal(fireKey('+', { shiftKey: true, repeat: true }), true);
+  assert.equal(nodes.value.textContent, 0);
+  assert.equal(fireKey('+', { shiftKey: true }), true);
+  assert.equal(nodes.value.textContent, 1);
+});

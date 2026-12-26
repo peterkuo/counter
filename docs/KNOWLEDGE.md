@@ -38,6 +38,7 @@
 ## ⭐ 第三層：核心決策與踩坑解法（按重要度排序）
 
 ### 關鍵決策（為何這樣做）
+- `2026-12-26`｜Wave3 旗艦打磨（v014）｜依評審團 Top 3 修正歸零／上限禁用鍵假按壓感並視覺淡化；`#undo` 橫跨 `.row` 前 55% 解決窄螢幕多語系斷字；桌面補齊 `-`/`ArrowDown`/`Backspace` 與 `+`/`=`/`ArrowUp` 熱鍵；`feedback()` 依 `+1`/`-1`/歸零區分音高；「？」說明窗將雙平台安裝收進 `#installGuide`、觸控裝置隱藏 `Ctrl+S` 並將線上計數白話說明移至 `footer`。
 - `2026-12-25`｜R2 規範升級、UI 打磨與 CI（v013）｜補齊共用 CSS Design Tokens、Open Graph meta、`webCounter.meta`（`schemaVersion: 1`）、全域錯誤逃生出口 `#appError`、`?` 開說明快捷鍵、浮動不擠動版面 1.8s `#shareStatus` Toast、`.github/workflows/verify.yml` 與 `tools/smoke.mjs`，並封存 `v012`。
 - `2026-12-25`｜品牌字樣一致化與 R037／R053／R034（v012）｜機身 `.brand` 改為 `counter`；`sw.js`／`site.js` 接入 `from=webApps` 並清理內部參數；「？」頂端加 `#share`；說明採安全 `renderRich()` 渲染 3 段粗體重點。
 - `2026-12-25`｜R042 署名與公開清單連結（v011）｜頂部 `.version-line` 獨立包住 `#version` 與 `.byline`（`by TaiOne`，可選取複製）；`#moreApps` 置於 `<footer>` 底部，驗收工具採精準單連結白名單。

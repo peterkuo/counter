@@ -292,14 +292,19 @@ function paint(direction = 0) {
   el('sound').setAttribute('aria-pressed',sound);
 }
 
-function feedback(vibrate = true) {
+const soundProfiles = {
+  up: [[0,870,.17],[.022,510,.11]],
+  down: [[0,560,.16],[.022,340,.11]],
+  reset: [[0,420,.14],[.055,300,.12]]
+};
+function feedback(vibrate = true, tone = 'up') {
   if (vibrate) { try { navigator.vibrate?.(12); } catch {} }
   if (!sound) return;
   try {
     audio ||= new (window.AudioContext || window.webkitAudioContext)();
     if (audio.state === 'suspended') audio.resume().catch(audioFailure);
-    // Two short, damped strikes from the button and the detent.
-    for (const [delay,hz,level] of [[0,870,.17],[.022,510,.11]]) {
+    // Two short, damped strikes from the button and the detent, pitched by action.
+    for (const [delay,hz,level] of soundProfiles[tone] || soundProfiles.up) {
       const start = audio.currentTime + delay;
       const oscillator = audio.createOscillator();
       const amp = audio.createGain();
@@ -333,14 +338,14 @@ function forgetUndo() {
   undoCount = null;
   el('undo').hidden = true;
 }
-function change(next, direction = 0) {
+function change(next, direction = 0, tone) {
   stopHold();
   if (next < 0 || next > limit || next === count) return;
   forgetUndo();
   count = next;
   save('count',count);
   paint(direction);
-  feedback();
+  feedback(true, tone || (direction < 0 ? 'down' : 'up'));
 }
 // A browser can retarget a near miss to the closest button and move the
 // synthesized click coordinates. Check the original contact against the skin.
@@ -371,7 +376,7 @@ function startHold(pointer) {
   reset.classList.add('holding');
   hold = {pointer, timer:setTimeout(() => {
     const original = count;
-    change(0);
+    change(0, 0, 'reset');
     undoCount = original;
     el('undo').hidden = false;
     undoTimer = setTimeout(forgetUndo,6000);
@@ -435,6 +440,20 @@ document.addEventListener('keydown', e => {
     stopHold();
     dialog.showModal();
     return;
+  }
+  const focusedOtherButton = e.target?.matches?.('button:focus-visible') &&
+    e.target !== el('add') && e.target !== el('subtract');
+  if (!focusedOtherButton) {
+    if (e.key === '+' || (!e.shiftKey && (e.key === '=' || e.key === 'ArrowUp'))) {
+      e.preventDefault();
+      if (!e.repeat) change(count+1,1);
+      return;
+    }
+    if (!e.shiftKey && (e.key === '-' || e.key === 'ArrowDown' || e.key === 'Backspace')) {
+      e.preventDefault();
+      if (!e.repeat) change(count-1,-1);
+      return;
+    }
   }
   if (e.shiftKey) return;
   if (e.key === 'Enter' && e.repeat && e.target?.matches?.('#add,#subtract')) e.preventDefault();

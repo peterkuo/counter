@@ -116,18 +116,19 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     id: 'Hanya kunjungan halaman daring', vi: 'Chỉ đếm lượt xem trực tuyến', th: 'นับเฉพาะการเข้าชมหน้าออนไลน์'
   };
   function notice() {
-    const status = document.getElementById('updateStatus');
-    if (!status) return;
+    const footer = document.querySelector('dialog footer');
+    const anchor = footer || document.getElementById('updateStatus');
+    if (!anchor) return;
     const note = document.createElement('small');
+    note.className = 'privacy-note';
     note.dir = 'auto';
-    note.style.display = 'block';
-    note.style.overflowWrap = 'anywhere';
     function translate() {
       const lang = document.documentElement.lang.replace(/^zh-Hant.*$/, 'zh-TW').replace(/^zh-Hans.*$/, 'zh-CN');
-      note.textContent = (labels[lang] || labels.en) + ' · GoatCounter';
+      note.textContent = labels[lang] || labels.en;
     }
     translate();
-    status.after(note);
+    if (footer) footer.prepend(note);
+    else anchor.after(note);
     new MutationObserver(translate).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', notice, {once:true});

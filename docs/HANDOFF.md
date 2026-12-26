@@ -1,5 +1,19 @@
 # counter 接手紀錄
 
+## v014 Wave3 旗艦打磨：禁用誠實觸感、寬幅復原鈕、桌面熱鍵、音高區分與說明窗減噪（2026-12-26）
+
+- **目前做到哪**：依 `docs/REVIEW.md` Top 3 高槓桿升級建議與使用者本輪授權，完成 `v014` 實作、重建 `offline.html`、單元測試（24/24 PASS）、共用庫靜態檢查（`stability-lint` 0 error / 0 warn）與無頭瀏覽器 5 關煙霧測試（`stability-smoke` 5/5 PASS），準備提交推送 `origin/main` 並透過投遞箱佇列同步 `webApps`。
+- **本版變更（v014）**：
+  - **禁用狀態誠實觸感與視覺淡化（`style.css`）**：為 `#subtract[aria-disabled=true]` 與 `#reset[aria-disabled=true]` 加上淡化降對比樣式與 `cursor: default`；將 `.key` 與 `#add` 的 `:active` 選擇器補上 `:not([aria-disabled=true])`，確保 `count === 0` 或 `count === 999999` 時不會凹陷卻無反應。
+  - **解放 `#undo` 橫跨寬度（`style.css`）**：`.row` 加上 `position: relative`，讓 `#undo` 以 `inset: 0 45% 0 0; z-index: 2` 橫跨左側 `#reset`（歸零時必為禁用）與 `.center`（約 55% 寬度，保留 2% 間距不撞 `#subtract`），移除 `overflow-wrap: anywhere`，解決 320px 窄螢幕與德／法等長字串斷字問題，且維持所有按鍵 0px 位置抖動。
+  - **桌面 `-1` / `+1` 熱鍵與音效音高區分（`app.js`）**：全域 `keydown` 補上 `-`、`ArrowDown`、`Backspace`（`-1`）與 `+`、`=`、`ArrowUp`（`+1`），均維持 `!e.repeat` 防暴衝與焦點避讓；`feedback()` 依動作區分音高（`+1` 清脆 `870→510 Hz`、`-1` 低沉 `560→340 Hz`、歸零完成確認雙音 `420→300 Hz`），強化盲按聽覺辨識。
+  - **「？」說明彈窗減噪（`index.html`、`locales.js`、`site.js`、`style.css`）**：將 iPhone / Android 安裝說明收進 `<details id="installGuide">`（補齊 18 語系 `installTitle`）；在粗指標觸控裝置（`@media (hover:none) and (pointer:coarse)`）隱藏 `#offline small` 的 `Ctrl+S · ⌘S`；將 `site.js` 動態注入的線上瀏覽說明移至 `dialog footer` 並移除 `GoatCounter` 工程字眼。
+  - **測試擴充（`tools/verify.mjs`）**：新增 `v014` 單元測試驗證上述樣式、熱鍵、音高、18 語系與說明窗清理（共 24 項全過）。
+- **怎麼測試**：
+  - `node tools/offline.mjs`、`node --test tools/verify.mjs`（24/24 PASS）。
+  - `node ../webapp-kit/tools/stability-lint.mjs counter`（0 error / 0 warn）。
+  - `node ../webapp-kit/tools/stability-smoke.mjs counter`（5/5 gates PASS）。
+
 ## v013 R2 規範升級、UI 打磨、CI 與 v012 封存（2026-12-25）
 
 - **目前做到哪**：依使用者本輪授權，完成最新 `webapp-kit` 規範（`d6540e5`）全面升級、UI／微互動打磨、封存 `v012` 歷史快照（`history/v012.html`、`history/index.json`）、編版 `v013`、重建 `offline.html`、新增 GitHub Actions CI 與 `tools/smoke.mjs`，並通過單元測試（23/23 PASS）與無頭 Edge `159.0.4402.78` CDP 雙模式（HTTP + `file://`）驗收，準備提交並推送 `origin/main`（發布 GitHub Pages；`webApps` 公開清單由協調者統一批次同步）。

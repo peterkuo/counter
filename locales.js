@@ -969,3 +969,24 @@ for (const [code, labels] of Object.entries({
   "vi": { "appError": "Đã xảy ra sự cố.", "reloadApp": "Tải lại", "resetSettings": "Đặt lại cài đặt" },
   "th": { "appError": "เกิดข้อผิดพลาดที่ไม่คาดคิด", "reloadApp": "โหลดใหม่", "resetSettings": "รีเซ็ตการตั้งค่า" }
 })) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": { "installTitle": "Install on Home Screen" },
+  "zh-TW": { "installTitle": "加入主畫面安裝" },
+  "zh-CN": { "installTitle": "添加到主屏幕安装" },
+  "ja": { "installTitle": "ホーム画面に追加" },
+  "ko": { "installTitle": "홈 화면에 설치" },
+  "es": { "installTitle": "Instalar en la pantalla de inicio" },
+  "pt": { "installTitle": "Instalar na tela inicial" },
+  "fr": { "installTitle": "Installer sur l’écran d’accueil" },
+  "de": { "installTitle": "Auf dem Startbildschirm installieren" },
+  "it": { "installTitle": "Installa sulla schermata Home" },
+  "ru": { "installTitle": "Установить на экран «Домой»" },
+  "tr": { "installTitle": "Ana Ekrana Ekle" },
+  "ar": { "installTitle": "التثبيت على الشاشة الرئيسية" },
+  "hi": { "installTitle": "होम स्क्रीन पर इंस्टॉल करें" },
+  "bn": { "installTitle": "হোম স্ক্রিনে ইনস্টল করুন" },
+  "id": { "installTitle": "Pasang di Layar Utama" },
+  "vi": { "installTitle": "Cài đặt lên Màn hình chính" },
+  "th": { "installTitle": "ติดตั้งบนหน้าจอโฮม" }
+})) Object.assign(messages[code],labels);

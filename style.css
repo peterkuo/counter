@@ -89,13 +89,13 @@ header button svg,.globe svg { width:24px }
 }
 #drums span:first-child { border-radius:2cqw .65cqw .65cqw 2cqw }
 #drums span:last-child { border-radius:.65cqw 2cqw 2cqw .65cqw }
-.row { display:grid; grid-template-columns:30% 1fr 43%; align-items:center }
-.center { display:grid; place-items:center; height:100%; position:relative }
+.row { position:relative; display:grid; grid-template-columns:30% 1fr 43%; align-items:center }
+.center { display:grid; place-items:center; height:100% }
 .grille {
   width:18cqw; height:6cqw;
   background:radial-gradient(circle,#615f57 22%,#9d9b91 31%,#fffefb 39%,transparent 48%) 0 0 / 3cqw 3cqw;
 }
-#undo { position:absolute; inset:0; min-height:var(--tap-min); background:#efede4; border:1px solid color-mix(in srgb, var(--accent) 22%, transparent); box-shadow:0 2px 6px #39352e20,inset 0 1px 0 #fff; border-radius:10cqw; color:#95380e; font-weight:600; font-size:clamp(12px,3.5cqw,18px); line-height:1.2; overflow-wrap:anywhere }
+#undo { position:absolute; inset:0 45% 0 0; z-index:2; min-height:var(--tap-min); padding:0 12px; background:#efede4; border:1px solid color-mix(in srgb, var(--accent) 28%, transparent); box-shadow:0 2px 8px #39352e24,inset 0 1px 0 #fff; border-radius:10cqw; color:#95380e; font-weight:600; font-size:clamp(13px,3.6cqw,18px); line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .key {
   position:relative; border-radius:12cqw; height:clamp(50px,17cqw,86px);
   padding:1.1cqw; background:linear-gradient(#a9a698,#e1dfd4); box-shadow:0 2px 2px #fff,inset 0 2px 3px #514d4654;
@@ -106,7 +106,15 @@ header button svg,.globe svg { width:24px }
   transform:translateY(-.85cqw); box-shadow:inset 0 2px 1px white,0 .75cqw .25cqw #b6b3ab,0 1.2cqw 1.5cqw #39352e54;
   transition:transform 75ms,box-shadow 75ms;
 }
-.key:not(.miss):active span,.key.holding span { transform:translateY(0); box-shadow:inset 0 2px 2px white,0 1px 3px #51493d80 }
+.key:not(.miss):not([aria-disabled=true]):active span,.key.holding span { transform:translateY(0); box-shadow:inset 0 2px 2px white,0 1px 3px #51493d80 }
+.key[aria-disabled=true],#add[aria-disabled=true] { cursor:default }
+#subtract[aria-disabled=true] span,#reset[aria-disabled=true] span {
+  background:linear-gradient(#f4f2eb,#e7e5dc);
+  color:color-mix(in srgb, var(--ink) 40%, transparent);
+  box-shadow:inset 0 1px 1px #ffffffc0,0 .45cqw .2cqw #c6c3bb,0 .7cqw 1cqw #39352e2e;
+}
+#subtract[aria-disabled=true] span::before { opacity:.38 }
+#reset[aria-disabled=true] svg,#reset[aria-disabled=true] b { opacity:.42 }
 #subtract span::before { content:""; width:10cqw; height:clamp(4px,1.42cqw,7px); border-radius:2px; background:#50534e; box-shadow:0 1px 0 #fff }
 #reset { touch-action:none }
 #reset svg { flex:none; width:clamp(19px,6cqw,29px); stroke-width:2.2 }
@@ -152,7 +160,7 @@ header button svg,.globe svg { width:24px }
   box-shadow:0 1px 1px #ffbc85,0 -1px 2px #a9451f75;
 }
 #add span::after { transform:rotate(90deg); box-shadow:none }
-#add:not(.miss):active span {
+#add:not(.miss):not([aria-disabled=true]):active span {
   transform:translateY(1px); transition-duration:25ms;
   box-shadow:inset 0 2px 3px #ffd7a98c,inset 0 -4px 6px #c7491a66,0 1px 2px #853619,0 3px 6px #46260961;
 }
@@ -243,7 +251,9 @@ dialog a { display:block; color:#305752; text-align:center }
 #update { width:100%; margin-bottom:10px }
 #updateStatus:not(:empty) { display:block; margin:12px 0; color:#8b3918 }
 #offline small { display:block; margin-top:2px; color:#4f6b67; font-weight:500; font-size:12px }
+@media (hover:none) and (pointer:coarse) { #offline small { display:none } }
 footer { border-top:1px solid var(--line); margin-top:20px; padding-top:14px; font-size:14px }
+footer .privacy-note { display:block; margin:0 0 8px; color:var(--muted); font-size:12px; overflow-wrap:anywhere }
 #moreApps { margin-top:8px }
 pre { white-space:pre-wrap }
 #editor { width:min(90vw,360px) }
@@ -308,10 +318,11 @@ main { position:relative }
 }
 
 /* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions, #versions * { box-sizing:border-box }
-#versions { margin-block:1rem; border-block:1px solid color-mix(in srgb, currentColor 22%, transparent); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
+#versions, #versions *, #installGuide, #installGuide * { box-sizing:border-box }
+#versions, #installGuide { margin-block:1rem; border-block:1px solid color-mix(in srgb, currentColor 22%, transparent); overflow-wrap:anywhere }
+#installGuide { border-top:0; margin-top:-1rem }
+#versions summary, #installGuide summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
+#versions[open], #installGuide[open] { padding-bottom:10px }
 #versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
 .current-version { font-weight:600 }
 #pastVersions { list-style:none; padding:0; margin:0 }
