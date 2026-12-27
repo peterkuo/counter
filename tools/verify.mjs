@@ -405,7 +405,7 @@ test('R2 schemaVersion migration, corrupt JSON fallback, and error escape reset'
       removeItem: k => { store.delete(k); }
     };
     const ctx = {
-      RELEASE: 'v013', messages, choice: null, storageKey: 'webCounter.language',
+      RELEASE: 'v015', messages, choice: null, storageKey: 'counter.language',
       updateLanguage: () => 'en', matchLanguage: () => null,
       document: {
         documentElement: { lang: 'en' }, title: 'Counter',
@@ -422,23 +422,22 @@ test('R2 schemaVersion migration, corrupt JSON fallback, and error escape reset'
     runInNewContext(read('app.js'), ctx);
     return { store, nodes, winListeners };
   }
-  const corrupt = boot({ 'webCounter.count': '42', 'webCounter.sound': 'true', 'webCounter.meta': '{broken json' });
-  assert.equal(corrupt.nodes.value.textContent, 42);
+  const corrupt = boot({ 'counter.meta': '{broken json' });
+  assert.equal(corrupt.nodes.value.textContent, 0);
   assert.equal(corrupt.nodes.warning?.hidden ?? true, true);
-  assert.deepEqual(JSON.parse(corrupt.store.get('webCounter.meta')), { schemaVersion: 1, count: 42, sound: true });
   for (const fn of corrupt.winListeners.error || []) fn({ message: 'unexpected runtime error' });
   assert.equal(corrupt.nodes.appError.hidden, false);
   for (const fn of corrupt.nodes.resetSettings.listeners.click || []) fn();
   assert.equal(corrupt.nodes.appError.hidden, true);
   assert.equal(corrupt.nodes.value.textContent, 0);
-  assert.equal(corrupt.store.has('webCounter.meta'), false);
+  assert.equal(corrupt.store.has('counter.meta'), false);
 
-  const migrated = boot({ 'webCounter.count': '7' });
-  assert.equal(migrated.nodes.value.textContent, 7);
-  assert.deepEqual(JSON.parse(migrated.store.get('webCounter.meta')), { schemaVersion: 1, count: 7, sound: false });
+  const saved = boot({ 'counter.meta': JSON.stringify({ schemaVersion: 1, count: 7, sound: true }) });
+  assert.equal(saved.nodes.value.textContent, 7);
 
-  const blocked = boot({ 'webCounter.count': '5' }, true);
+  const blocked = boot({ 'counter.meta': JSON.stringify({ schemaVersion: 1, count: 5, sound: false }) }, true);
   assert.equal(blocked.nodes.value.textContent, 5);
+  blocked.nodes.add.onclick();
   assert.equal(blocked.nodes.warning.hidden, false);
 });
 
@@ -488,9 +487,9 @@ test('v014 disabled press-feedback lock, wide #undo, keyboard -1/+1, distinct to
     }
     createGain() { return { gain: { setValueAtTime(){}, exponentialRampToValueAtTime(){} }, connect(){ return {}; } }; }
   };
-  const store = new Map([['webCounter.count', '2'], ['webCounter.sound', 'true']]);
+  const store = new Map([['counter.meta', JSON.stringify({ schemaVersion: 1, count: 2, sound: true })]]);
   runInNewContext(read('app.js'), {
-    RELEASE: 'v014', messages, choice: null, storageKey: 'webCounter.language',
+    RELEASE: 'v015', messages, choice: null, storageKey: 'counter.language',
     updateLanguage: () => 'en', matchLanguage: () => null,
     document: {
       documentElement: { lang: 'en' }, title: 'Counter',

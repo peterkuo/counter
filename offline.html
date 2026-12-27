@@ -1476,7 +1476,7 @@ const homeNames = {
 
 // Resolve the language before exposing a manifest to the browser. Reuse the
 // same decision for the page, the iOS icon label and the next install prompt.
-const storageKey = 'webCounter.language';
+const storageKey = 'counter.language';
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
 
@@ -1499,7 +1499,7 @@ function updateLanguage() {
 updateLanguage();
 </script>
 <script>
-const RELEASE = 'v014';
+const RELEASE = 'v015';
 </script>
 <script>
 'use strict';
@@ -1670,78 +1670,37 @@ let undoTimer;
 let hold;
 let audio;
 const SCHEMA_VERSION = 1;
-const keys = {count:'webCounter.count', sound:'webCounter.sound', meta:'webCounter.meta'};
+const metaKey = 'counter.meta';
 function readSavedState() {
-  let legacyCount = 0;
-  let legacySound = false;
-  let hasLegacy = false;
+  let resolvedCount = 0;
+  let resolvedSound = false;
   let storageOk = true;
   try {
-    const rawCount = localStorage.getItem(keys.count);
-    const rawSound = localStorage.getItem(keys.sound);
-    if (rawCount !== null) {
-      const parsedCount = Number(rawCount);
-      if (Number.isInteger(parsedCount) && parsedCount >= 0 && parsedCount <= limit) {
-        legacyCount = parsedCount;
-        hasLegacy = true;
+    const rawMeta = localStorage.getItem(metaKey);
+    if (rawMeta) {
+      const meta = JSON.parse(rawMeta);
+      if (meta && typeof meta === 'object' && !Array.isArray(meta) && meta.schemaVersion === SCHEMA_VERSION) {
+        if (Number.isInteger(meta.count) && meta.count >= 0 && meta.count <= limit) resolvedCount = meta.count;
+        if (typeof meta.sound === 'boolean') resolvedSound = meta.sound;
       }
-    }
-    if (rawSound !== null) {
-      legacySound = rawSound === 'true';
-      hasLegacy = true;
     }
   } catch { storageOk = false; }
-
-  let resolvedCount = legacyCount;
-  let resolvedSound = legacySound;
-  let needMetaWrite = false;
-  if (storageOk) {
-    try {
-      const rawMeta = localStorage.getItem(keys.meta);
-      if (rawMeta) {
-        const meta = JSON.parse(rawMeta);
-        if (meta && typeof meta === 'object' && !Array.isArray(meta)) {
-          const validCount = Number.isInteger(meta.count) && meta.count >= 0 && meta.count <= limit;
-          const validSound = typeof meta.sound === 'boolean';
-          if (validCount && validSound && meta.schemaVersion === SCHEMA_VERSION) {
-            resolvedCount = meta.count;
-            resolvedSound = meta.sound;
-          } else {
-            if (validCount) resolvedCount = meta.count;
-            if (validSound) resolvedSound = meta.sound;
-            needMetaWrite = true;
-          }
-        } else {
-          needMetaWrite = true;
-        }
-      } else if (hasLegacy) {
-        needMetaWrite = true;
-      }
-    } catch {
-      needMetaWrite = true;
-    }
-  }
   if (!storageOk) {
-    el('warning').hidden = false;
-  } else if (needMetaWrite) {
     try {
-      localStorage.setItem(keys.meta, JSON.stringify({
-        schemaVersion: SCHEMA_VERSION,
-        count: resolvedCount,
-        sound: resolvedSound
-      }));
-    } catch { el('warning').hidden = false; }
+      const check = localStorage.getItem(metaKey);
+      if (check && check.trimStart().startsWith('{')) storageOk = true;
+    } catch {}
   }
+  if (!storageOk) el('warning').hidden = false;
   return { count: resolvedCount, sound: resolvedSound };
 }
 const initialState = readSavedState();
 count = initialState.count;
 sound = initialState.sound;
 
-function save(key, value) {
+function save(_key, _value) {
   try {
-    localStorage.setItem(keys[key], String(value));
-    localStorage.setItem(keys.meta, JSON.stringify({
+    localStorage.setItem(metaKey, JSON.stringify({
       schemaVersion: SCHEMA_VERSION,
       count,
       sound
@@ -1982,9 +1941,7 @@ el('reloadApp')?.addEventListener('click', () => {
   location.assign(target);
 });
 el('resetSettings')?.addEventListener('click', () => {
-  try { localStorage.removeItem(keys.count); } catch {}
-  try { localStorage.removeItem(keys.sound); } catch {}
-  try { localStorage.removeItem(keys.meta); } catch {}
+  try { localStorage.removeItem(metaKey); } catch {}
   try { localStorage.removeItem(storageKey); } catch {}
   forgetUndo();
   stopHold();

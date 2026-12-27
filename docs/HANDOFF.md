@@ -1,5 +1,9 @@
 # counter 接手紀錄
 
+## v015 R114 儲存鍵遷移（基準 v014 `c2b4783`）
+
+- **本輪重點（`v015`）**：卸除舊鍵 `webCounter.count` / `webCounter.sound` / `webCounter.meta` 雙軌相容讀寫，統一改用 `counter.meta`（`schemaVersion: 1`）與 `counter.language`（同步更新 `tools/verify.mjs` 斷言）；升版 `v015` 並重建 `offline.html`；`stability-lint` 達 0 error。`history/v*.html` 與 `tools/history.mjs` 既有封存前綴保留以通過 `tools/history.test.mjs`。
+
 ## v014 Wave3 旗艦打磨：禁用誠實觸感、寬幅復原鈕、桌面熱鍵、音高區分與說明窗減噪（2026-12-26）
 
 - **目前做到哪**：依 `docs/REVIEW.md` Top 3 高槓桿升級建議與使用者本輪授權，完成 `v014` 實作、重建 `offline.html`、單元測試（24/24 PASS）、共用庫靜態檢查（`stability-lint` 0 error / 0 warn）與無頭瀏覽器 5 關煙霧測試（`stability-smoke` 5/5 PASS），準備提交推送 `origin/main` 並透過投遞箱佇列同步 `webApps`。

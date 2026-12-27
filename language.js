@@ -2,7 +2,7 @@
 
 // Resolve the language before exposing a manifest to the browser. Reuse the
 // same decision for the page, the iOS icon label and the next install prompt.
-const storageKey = 'webCounter.language';
+const storageKey = 'counter.language';
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
 
