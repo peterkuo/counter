@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 const {chromium} = createRequire(import.meta.url)('playwright');
 const url = process.argv[2] || 'http://127.0.0.1:4173/';
 if (new URL(url).hostname !== '127.0.0.1') throw Error('Use a loopback preview');
-const browser = await chromium.launch({channel:process.env.COUNTER_BROWSER || 'msedge'});
+const browser = await chromium.launch({channel:process.env.COUNTER_BROWSER || 'chrome'});
 try {
   const ctx = await browser.newContext({hasTouch:true,locale:'zh-TW',viewport:{width:390,height:844}});
   const p = await ctx.newPage();
