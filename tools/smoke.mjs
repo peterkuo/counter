@@ -97,7 +97,12 @@ async function runBrowserSmoke() {
         await page.keyboard.press('?');
         const helpOpen = await page.evaluate(() => document.querySelector('dialog')?.open);
         if (!helpOpen) failures.push('[desktop] ? shortcut did not open Help');
+        await page.evaluate(() => {
+          Object.defineProperty(navigator, 'share', { value: undefined });
+          Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.__copiedText = text; } } });
+        });
         await page.click('#share');
+        await page.waitForFunction(() => Boolean(window.__copiedText), null, { timeout: 3000 });
         const toast = await page.textContent('#shareStatus');
         if (!toast?.trim()) failures.push('[desktop] #share did not show status toast');
         await page.keyboard.press('Escape');
