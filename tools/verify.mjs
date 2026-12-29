@@ -529,3 +529,5 @@ test('v014 disabled press-feedback lock, wide #undo, keyboard -1/+1, distinct to
   assert.equal(fireKey('+', { shiftKey: true }), true);
   assert.equal(nodes.value.textContent, 1);
 });
+
+import '../tests/constitution.test.mjs';

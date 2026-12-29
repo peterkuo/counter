@@ -1,5 +1,10 @@
 # counter 接手紀錄
 
+## v015 · 單手連按與防誤清（定案追溯）
+
+只補定案依據與驗收索引，未變更產品。見 [知識庫第一層](KNOWLEDGE.md) 的 `keep-counter` 與 [驗收範圍](../tools/test-profile.json)。相關修改先對照原例、邊界和恢復步驟。裝置能力另驗，索引不代表實機通過。
+
+
 ## v015 R114 儲存鍵遷移（基準 v014 `c2b4783`）
 
 - **本輪重點（`v015`）**：卸除舊鍵 `webCounter.count` / `webCounter.sound` / `webCounter.meta` 雙軌相容讀寫，統一改用 `counter.meta`（`schemaVersion: 1`）與 `counter.language`（同步更新 `tools/verify.mjs` 斷言）；升版 `v015` 並重建 `offline.html`；`stability-lint` 達 0 error。`history/v*.html` 與 `tools/history.mjs` 既有封存前綴保留以通過 `tools/history.test.mjs`。

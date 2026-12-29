@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "status": "confirmed",
+  "device": "general",
+  "checkedVersion": "v015",
+  "sources": [
+    {
+      "id": "keep-counter",
+      "kind": "approved",
+      "source": "docs/KNOWLEDGE.md",
+      "section": "🎯 第一層：願景、憲法與真人原話（神聖不可動區）",
+      "scope": "單手連按與防誤清",
+      "reason": "核對原決議、例外與後續取代範圍，保留已定操作。",
+      "version": "v015"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "main",
+      "name": "單手連按與防誤清",
+      "sources": [
+        "keep-counter"
+      ],
+      "environments": [
+        {
+          "id": "portrait",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": {
+            "min": [
+              320,
+              568
+            ],
+            "sample": [
+              390,
+              844
+            ],
+            "max": [
+              1024,
+              1366
+            ]
+          },
+          "dpr": [
+            1,
+            2,
+            3
+          ],
+          "minimum": "單手連按與防誤清可辨識及操作",
+          "fallback": "可捲至必要操作，保持原操作順序",
+          "reason": "直握與平板觸控"
+        },
+        {
+          "id": "landscape",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "landscape",
+          "css": {
+            "min": [
+              568,
+              320
+            ],
+            "sample": [
+              844,
+              390
+            ],
+            "max": [
+              1366,
+              1024
+            ]
+          },
+          "dpr": [
+            1,
+            2,
+            3
+          ],
+          "minimum": "轉向不丟狀態",
+          "fallback": "維持主要按鍵與內容可達",
+          "reason": "旋轉後仍可操作"
+        },
+        {
+          "id": "desktop",
+          "level": "primary",
+          "mobile": false,
+          "inputs": [
+            "keyboard",
+            "mouse"
+          ],
+          "hardware": [],
+          "orientation": "any",
+          "css": {
+            "min": [
+              1024,
+              640
+            ],
+            "sample": [
+              1280,
+              800
+            ],
+            "max": [
+              1920,
+              1080
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "核心內容不遮擋",
+          "fallback": "鍵盤可達主要操作",
+          "reason": "桌面版面與操作"
+        }
+      ]
+    }
+  ]
+}
